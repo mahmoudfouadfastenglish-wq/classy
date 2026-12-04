@@ -124,8 +124,10 @@ function render(){
 }
 function go(t){tab=t;render();scrollTo(0,0)}
 $('#cls').onchange=e=>{cur=e.target.value;save();render()};
-const total=(c,s)=>c.cols.reduce((a,k)=>a+(parseFloat(s.g[k.id])||0),0);
-const maxT=c=>c.cols.reduce((a,k)=>a+(+k.max||0),0);
+const wt=k=>(k.w!==undefined&&k.w!==null&&k.w!==''&&!isNaN(+k.w))?+k.w:(+k.max||0);
+const r2=x=>Math.round(x*100)/100;
+const total=(c,s)=>r2(c.cols.reduce((a,k)=>a+((+k.max>0)?(Math.min(parseFloat(s.g[k.id])||0,+k.max)/k.max)*wt(k):0),0));
+const maxT=c=>r2(c.cols.reduce((a,k)=>a+((+k.max>0)?wt(k):0),0));
 function attStats(s){const v=Object.values(s.att);return{p:v.filter(x=>x==='p').length,a:v.filter(x=>x==='a').length,l:v.filter(x=>x==='l').length,e:v.filter(x=>x==='e').length}}
 function teams(c){c.teams=c.teams||[];c.quiz=c.quiz||[];return c.teams}
 const TC=['#c0392b','#1d4e89','#1b7a43','#8e44ad','#d35400','#00838f'];
@@ -212,8 +214,8 @@ home_old(){const c=C(),n=c.students.length;const t=today();
 students(){const c=C();return `<div class="card"><h2>إضافة طلاب</h2><p class="muted">اكتب أو الصق الأسماء، اسم في كل سطر.</p><textarea id="names" rows="5" style="width:100%" placeholder="أحمد علي&#10;سارة محمد"></textarea><div class="row" style="margin-top:8px"><button onclick="addNames()">إضافة</button></div></div>
  <div class="card"><h2>قائمة الطلاب (${c.students.length})</h2>${srch()}${c.students.length?c.students.map((s,i)=>hit(s)?`<div class="row"><span style="width:34px">${i+1}</span><input value="${esc(s.name)}" onchange="renameS('${s.id}',this.value)" style="flex:1;min-width:160px"><button class="bad sm" onclick="delS('${s.id}')">حذف</button></div>`:'').join(''):'<div class="empty">لا يوجد طلاب بعد</div>'}</div>`},
 grades(){const c=C();
- return `<div class="card"><h2>أعمدة الدرجات</h2><div class="row">${c.cols.map(k=>`<span class="row" style="border:1px solid var(--line);border-radius:10px;padding:4px 8px"><input value="${esc(k.name)}" onchange="colEdit('${k.id}','name',this.value)" style="width:130px"> من <input type="number" value="${k.max}" onchange="colEdit('${k.id}','max',this.value)" style="width:70px"><button class="bad sm" onclick="colDel('${k.id}')">×</button></span>`).join('')}<button class="sec" onclick="colAdd()">+ عمود</button></div></div>
- <div class="card"><h2>الدرجات</h2>${srch()}${c.students.length?`<div class="scroll"><table><tr><th>#</th><th>الطالب</th>${c.cols.map(k=>`<th>${esc(k.name)}<br><small>/${k.max}</small></th>`).join('')}<th>المجموع<br><small>/${maxT(c)}</small></th></tr>
+ return `<div class="card"><h2>أعمدة الدرجات</h2><div class="row">${c.cols.map(k=>`<span class="row" style="border:1px solid var(--line);border-radius:10px;padding:4px 8px"><input value="${esc(k.name)}" onchange="colEdit('${k.id}','name',this.value)" style="width:130px"> من <input type="number" value="${k.max}" onchange="colEdit('${k.id}','max',this.value)" style="width:70px"> وزن <input type="number" value="${k.w??''}" placeholder="${k.max}" onchange="colEdit('${k.id}','w',this.value)" style="width:70px"><button class="bad sm" onclick="colDel('${k.id}')">×</button></span>`).join('')}<button class="sec" onclick="colAdd()">+ عمود</button></div></div>
+ <div class="card"><h2>الدرجات</h2>${srch()}${c.students.length?`<div class="scroll"><table><tr><th>#</th><th>الطالب</th>${c.cols.map(k=>`<th>${esc(k.name)}<br><small>/${k.max}${wt(k)!==+k.max?' (وزن '+wt(k)+')':''}</small></th>`).join('')}<th>المجموع<br><small>/${maxT(c)}</small></th></tr>
  ${c.students.map((s,i)=>!hit(s)?'':`<tr><td>${i+1}</td><td class="nm">${esc(s.name)}</td>${c.cols.map(k=>`<td><input class="g" type="number" inputmode="decimal" min="0" max="${k.max}" value="${s.g[k.id]??''}" onchange="setG('${s.id}','${k.id}',this)"></td>`).join('')}<td><b id="t_${s.id}">${total(c,s)}</b></td></tr>`).join('')}</table></div>`:'<div class="empty">أضف طلابا أولا</div>'}</div>`},
 att(){const c=C();const d=window.attDate||today();const L={p:'حاضر',a:'غائب',l:'متأخر',e:'بعذر',n:'—'};
  return `<div class="card"><h2>الغياب والحضور</h2><div class="row"><label>التاريخ <input type="date" id="ad" value="${d}" onchange="attDate=this.value;render()"></label><button class="ok sm" onclick="allP()">الكل حاضر</button></div>
@@ -250,7 +252,7 @@ function ptCard(s){return `<div class="pt">${avt(s)}<span class="n">${esc(s.name
 function addNames(){const c=C();const l=$('#names').value.split('\n').map(x=>x.trim()).filter(Boolean);l.forEach(n=>c.students.push(mkStudent(n)));save();toast('أضيف '+l.length+' طالب');render()}
 function renameS(id,v){C().students.find(s=>s.id===id).name=v.trim();save()}
 function delS(id){const c=C(),s=c.students.find(x=>x.id===id);if(confirm('حذف '+s.name+'؟')){c.students=c.students.filter(x=>x!==s);save();render()}}
-function colEdit(id,f,v){const k=C().cols.find(x=>x.id===id);k[f]=f==='max'?(+v||0):v;save();render()}
+function colEdit(id,f,v){const k=C().cols.find(x=>x.id===id);if(f==='w'){if(v===''||isNaN(+v))delete k.w;else k.w=+v}else k[f]=f==='max'?(+v||0):v;save();render()}
 function colAdd(){C().cols.push({id:uid(),name:'عمود جديد',max:10});save();render()}
 function colDel(id){if(confirm('حذف العمود وكل درجاته؟')){C().cols=C().cols.filter(k=>k.id!==id);save();render()}}
 function setG(sid,kid,el){const c=C(),s=c.students.find(x=>x.id===sid),k=c.cols.find(x=>x.id===kid);let v=el.value;if(v!==''){v=parseFloat(v);if(v>k.max){toast('الدرجة أكبر من '+k.max);el.value='';v=''}}s.g[kid]=v;save();$('#t_'+sid).textContent=total(c,s)}
