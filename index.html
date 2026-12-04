@@ -120,7 +120,7 @@ function render(){
  
  $('#cls').innerHTML=S.classes.length?S.classes.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join(''):'<option>لا فصول</option>';
  $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ico(k==='data'?'sync':k)}${l.replace(/^\S+\s/,'')}</button>`).join('');
- const v=VIEWS[tab];setTimeout(()=>{if(tab==='rep')drawRep()},0);$('#main').innerHTML=(!C()&&tab!=='data'&&tab!=='help')?`<div class="card empty"><p class="big">أهلا بك 👋</p><p>ابدأ بإنشاء أول فصل. كل البيانات تحفظ على جهازك فقط.</p><button onclick="addClass()">+ إنشاء فصل</button></div>`:v();
+ const v=VIEWS[tab];setTimeout(()=>{if(tab==='rep')drawRep()},0);$('#main').innerHTML=(!C()&&tab!=='data'&&tab!=='help')?`<div class="card empty"><p class="big">أهلا بك 👋</p><p>ابدأ بإنشاء أول فصل. كل البيانات تحفظ على جهازك فقط.</p><button onclick="addClass()">+ إنشاء فصل</button> <button class="sec" onclick="loadDemo()">🧪 تجربة ببيانات وهمية</button></div>`:(demoBanner()+v());
 }
 function go(t){tab=t;render();scrollTo(0,0)}
 $('#cls').onchange=e=>{cur=e.target.value;save();render()};
@@ -233,7 +233,7 @@ tt(){const D=['الأحد','الاثنين','الثلاثاء','الأربعاء
  for(let p=1;p<=P;p++){h+=`<tr><th>حصة ${p}</th>`+D.map((d,i)=>`<td><input value="${esc(S.tt[i+'_'+p]||'')}" placeholder="—" onchange="S.tt['${i}_${p}']=this.value;save()"></td>`).join('')+'</tr>'}return h+'</table></div></div>'},
 notes(){const c=C();return `<div class="card"><h2>ملاحظات الفصل</h2><textarea rows="4" style="width:100%" onchange="C().notes=this.value;save()">${esc(c.notes)}</textarea></div>
  <div class="card"><h2>ملاحظات الطلاب</h2>${c.students.map(s=>`<div style="margin-bottom:8px"><b>${esc(s.name)}</b><textarea rows="2" style="width:100%" onchange="setNote('${s.id}',this.value)">${esc(s.note)}</textarea></div>`).join('')||'<div class="empty">أضف طلابا أولا</div>'}</div>`},
-data(){return `<div class="card"><h2>🔒 الخصوصية وعزل البيانات</h2><p>كل معلم يفتح الرابط على جهازه ويدخل بياناته بنفسه. بيانات الطلاب تحفظ داخل متصفح هذا الجهاز فقط، ولا ترسل لأي خادم ولا يراها أحد، ولا تتداخل مع بيانات معلم آخر. لا يوجد تسجيل دخول ولا حسابات. المسؤول عن الحفاظ على البيانات هو نسخة احتياطية تحفظها أنت. مسح بيانات المتصفح يحذف البيانات، فاحتفظ بنسخة. لنقل بياناتك لجهاز آخر استخدم النسخة الاحتياطية.</p><p class="muted">المعلم: <b>${esc(S.teacher||'—')}</b> <button class="sec sm" onclick="setTeacher()">تغيير الاسم</button></p></div>
+data(){return `<div class="card"><h2>🔒 الخصوصية وعزل البيانات</h2><p>كل معلم يفتح الرابط على جهازه ويدخل بياناته بنفسه. بيانات الطلاب تحفظ داخل متصفح هذا الجهاز فقط، ولا ترسل لأي خادم ولا يراها أحد، ولا تتداخل مع بيانات معلم آخر. لا يوجد تسجيل دخول ولا حسابات. المسؤول عن الحفاظ على البيانات هو نسخة احتياطية تحفظها أنت. مسح بيانات المتصفح يحذف البيانات، فاحتفظ بنسخة. لنقل بياناتك لجهاز آخر استخدم النسخة الاحتياطية.</p><p class="muted">المعلم: <b>${esc(S.teacher||'—')}</b> <button class="sec sm" onclick="setTeacher()">تغيير الاسم</button></p></div><div class="card"><h2>🧪 بيانات تجريبية للعرض</h2><p>تضيف 3 فصول وهمية لمعلمين وهميين (أسماء خيالية) مع درجات وغياب ونقاط، لتجربة المنصة. لا علاقة لها بأي طالب حقيقي، وتبقى على جهازك فقط. بياناتك الحقيقية لا تتأثر.</p><button onclick="loadDemo()">🧪 إضافة البيانات التجريبية</button> <button class="sec" onclick="removeDemo()">🗑 حذف البيانات التجريبية</button></div>
  <div class="card"><h2>نسخة احتياطية</h2><p class="muted">بياناتك محفوظة على هذا الجهاز فقط. احتفظ بنسخة احتياطية بشكل دوري وأرسلها لنفسك.</p><div class="row"><button class="ok" onclick="backup()">⬇ حفظ نسخة احتياطية</button><label class="sec" style="padding:9px 16px;border-radius:10px;background:#e4dfd2;font-weight:600;cursor:pointer">⬆ استرجاع نسخة<input type="file" accept=".json" hidden onchange="restore(this)"></label></div></div>
  <div class="card"><h2>🔄 مزامنة الهاتف والكمبيوتر (بدون حساب)</h2><p class="muted">أدخل بياناتك على أي جهاز، ثم أرسل نسخة منه لجهازك الآخر (واتساب لنفسك مثلا) واختر "دمج". الدمج يأخذ الأحدث لكل خانة (درجة، غياب يوم، نقاط طالب...) ولا يحذف ما أدخلته على الجهاز الآخر.</p><div class="row"><button onclick="shareBackup()">📤 إرسال نسخة لجهازي الآخر</button><label style="padding:9px 16px;border-radius:10px;background:#e4dfd2;font-weight:600;cursor:pointer">🔄 دمج نسخة من جهاز آخر<input type="file" accept=".json" hidden onchange="mergeIn(this)"></label></div></div>
  <div class="card"><h2>استيراد من Excel</h2><p class="muted">اختر ملف Excel (xlsx) أو CSV. العمود الأول: اسم الطالب، وباقي الأعمدة درجات (الصف الأول عناوين الأعمدة). يضاف للفصل الحالي.</p><div class="row"><button class="sec" onclick="tmpl()">⬇ قالب فارغ</button><input type="file" accept=".csv,.txt,.xlsx" ${C()?'':'disabled'} onchange="fileIn(this)"></div></div>`}
@@ -316,6 +316,31 @@ let pickedQ=[],curPick=null;
 function openPick(){const c=C();if(!c.students.length)return toast('أضف طلابا أولا');toolShell('القرعة',`<div class="card"><div class="bigpick" id="bp">؟</div><div class="row" style="justify-content:center"><button class="warn" style="font-size:30px;padding:14px 44px" onclick="spin()">اسحب</button></div><div class="row" id="pa" style="justify-content:center;margin-top:10px"></div><p class="muted" style="text-align:center">لا يتكرر الطالب حتى ينتهي الجميع، ويتجاوز الغائبين اليوم. <button class="sec sm" onclick="pickedQ=[];toast('بدأ دور جديد')">دور جديد</button></p></div>`)}
 function spin(){const c=C(),d=today();let pool=c.students.filter(s=>s.att[d]!=='a'&&!pickedQ.includes(s.id));if(!pool.length){pickedQ=[];pool=c.students.filter(s=>s.att[d]!=='a')}if(!pool.length)return toast('لا يوجد طلاب حاضرون');const fin=pool[Math.floor(Math.random()*pool.length)];pickedQ.push(fin.id);curPick=fin;let n=0;clearInterval(window.spinIv);window.spinIv=setInterval(()=>{n++;const r=n>=18?fin:pool[Math.floor(Math.random()*pool.length)];$('#bp').innerHTML=avt(r)+' '+esc(r.name);if(n>=18){clearInterval(window.spinIv);$('#pa').innerHTML=`<button class="ok" onclick="addP('${fin.id}',1);toast('+1 نقطة لـ ${esc(fin.name)}')">+1 نقطة</button><button class="ok" onclick="addP('${fin.id}',3);toast('+3 نقاط')">+3</button><button class="bad" onclick="addP('${fin.id}',-1)">−1</button>`}},90)}
 function closeLesson(){clearInterval(tm.iv);tm.run=false;$('#les').remove();document.fullscreenElement&&document.exitFullscreen();render()}
+
+/* demo data: fictional names only, flagged c.demo; removable with one tap */
+const hasDemo=()=>S.classes.some(c=>c.demo);
+function demoBanner(){return hasDemo()?'<div class="card" style="background:#fff3cd;border:2px solid #d4a017"><b>🧪 هذه بيانات تجريبية وهمية للعرض فقط (أسماء خيالية).</b> <button class="sec sm" onclick="removeDemo()">🗑 حذف البيانات التجريبية بضغطة</button></div>':''}
+function loadDemo(){
+ if(hasDemo()){toast('البيانات التجريبية موجودة');return}
+ const T=[['أ. سارة (وهمي)','رياضيات','7/1',['أحمد علي','مريم حسن','يوسف خالد','ليلى ناصر','عمر سعيد','نور أحمد','حمزة صالح','سلمى إبراهيم']],
+  ['أ. خالد (وهمي)','علوم','9/2',['زياد فهد','هدى سالم','ياسر منصور','رنا عادل','كريم وليد','دانة ماجد','طارق نبيل','جنى رامي']],
+  ['أ. منى (وهمي)','لغة عربية','11/3',['بسمة فادي','إياد حاتم','تالا سمير','مازن رائد','ريم هاني','سيف عماد','لجين أنس','غسان وائل']]];
+ const codes=['p','p','p','a','p','l','p','e'];
+ T.forEach(([t,sub,sec,nm],ti)=>{
+  const cols=[{id:uid(),name:'اختبار قصير 1',max:10},{id:uid(),name:'اختبار قصير 2',max:10},{id:uid(),name:'مشاركة',max:5},{id:uid(),name:'واجب',max:5}];
+  const c={id:'demo-'+uid(),demo:true,name:'🧪 '+sec+' — '+sub+' — '+t,students:nm.map(mkStudent),cols,notes:'فصل تجريبي وهمي',teams:[],quiz:[]};
+  c.students.forEach((st,i)=>{cols.forEach((k,j)=>{st.g[k.id]=Math.max(0,Math.min(k.max,Math.round(k.max*(0.55+((i*7+j*5+ti*3)%10)/22))))});
+   st.pts=((i*5+ti*3)%14)+1;
+   ['2026-12-01','2026-12-02','2026-12-03',today()].forEach((d,di)=>{st.att[d]=codes[(i+di*3+ti)%8]==='e'&&di==0?'p':codes[(i+di*3+ti)%8]});
+   if(i===1)st.note='متميزة في المشاركة (ملاحظة تجريبية)'});
+  S.classes.push(c);
+ });
+ cur=S.classes.find(c=>c.demo).id;save();render();toast('أضيفت بيانات تجريبية وهمية')}
+function removeDemo(){
+ if(!hasDemo()){toast('لا توجد بيانات تجريبية');return}
+ const n=S.classes.filter(c=>c.demo).length;
+ S.classes=S.classes.filter(c=>!c.demo);
+ cur=S.classes[0]?S.classes[0].id:null;save();render();toast('حُذفت '+n+' فصول تجريبية. بياناتك الحقيقية كما هي')}
 function setTeacher(){const n=prompt('اسم المعلم',S.teacher||'');if(n){S.teacher=n.trim();save();render()}}
 function firstRun(){if(S.teacher||DEMO)return;const o=document.createElement('div');o.className='lesson';o.id='fr';o.innerHTML=`<div class="card" style="max-width:520px;margin:40px auto"><h2 class="big">👋 مرحبا بك في Classy</h2><p><b style="color:#2e9e4f">Where lessons come alive.</b><br>حيث تنبض الحصة بالحياة<br><br>أدخل اسمك للبدء. هذا الدفتر خاص بك وحدك: بياناتك تبقى على جهازك فقط ولا يراها أي معلم آخر.</p><input id="tn" placeholder="اسم المعلم" style="width:100%;margin-bottom:10px"><button onclick="const v=$('#tn').value.trim();if(!v)return toast('اكتب الاسم');S.teacher=v;save();$('#fr').remove();render()">ابدأ</button></div>`;document.body.appendChild(o)}
 /* install + sw */
