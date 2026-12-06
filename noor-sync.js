@@ -9,7 +9,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='14';
+const NSV='15';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -77,6 +77,9 @@ const losers=new Set();Object.values(grp).forEach(a=>{if(a.length>1){a.sort((x,y
 if(losers.size){const used=new Set(c.students.filter(s=>!losers.has(s)));const n0=c.students.length;dedupe(c,used);ch+=n0-c.students.length}
 })}catch(e){DUPR.push('خطأ تنظيف: '+(e&&e.message||e))}
 if(ch){try{localStorage.setItem('noor-dup-report',JSON.stringify({t:Date.now(),r:DUPR}))}catch(e){}persist();save();render()}return ch}
+let NB={};try{NB=JSON.parse(localStorage.getItem('noor-bonus-v1')||'{}')||{}}catch(e){}
+const bonusOf=id=>Object.values(NB[id]||{}).reduce((a,b)=>a+(+b||0),0);
+window.__nb={has:(id,k)=>!!(NB[id]&&NB[id][k]),add(id,k,v){NB[id]=NB[id]||{};if(NB[id][k])return false;NB[id][k]=v;try{localStorage.setItem('noor-bonus-v1',JSON.stringify(NB))}catch(e){}const s=(S.classes||[]).flatMap(c=>c.students).find(x=>x.id===id);if(s){s.noor=(+s.noor||0)+v;NMAP[id]=s.noor;persist()}return true},del(id,k){if(!(NB[id]&&NB[id][k]))return false;const v=NB[id][k];delete NB[id][k];try{localStorage.setItem('noor-bonus-v1',JSON.stringify(NB))}catch(e){}const s=(S.classes||[]).flatMap(c=>c.students).find(x=>x.id===id);if(s){s.noor=Math.max(0,(+s.noor||0)-v);NMAP[id]=s.noor;persist()}return true}};
 function apply(D){S.classes=S.classes||[];const real=()=>S.classes.filter(c=>!String(c.id).startsWith('noor-5-'));let matched=0,added=0,total=0,upd=0;const rep=[];
 D.classes.forEach(cl=>{const sec=cl.name;total+=cl.students.length;let tgt=real().find(c=>secOf(c)===sec);
 if(!tgt){let best=null,bn=0;real().forEach(c=>{const used=new Set();let n=0;cl.students.forEach(st=>{const s=findStu(c,st.name,used);if(s){used.add(s);n++}});if(n>bn){bn=n;best=c}});if(best&&bn>=Math.max(3,Math.floor(cl.students.length*0.4)))tgt=best}
@@ -84,8 +87,8 @@ let created=false;if(!tgt){tgt=S.classes.find(c=>c.id===cl.id);if(!tgt){tgt={id:
 else{S.classes=S.classes.filter(c=>!(String(c.id).startsWith('noor-5-')&&c.id===cl.id&&c!==tgt))}
 const used=new Set();let m=0,ad=0;
 cl.students.forEach(st=>{let s=findStu(tgt,st.name,used);const np=Math.round(st.pts);
-if(s){used.add(s);m++;if(!MIG[s.id]){if(typeof s.nb==='number'){s.pts=Math.max(0,Math.round((+s.pts||0)-s.nb))}else if(np>=300&&(+s.pts||0)>=np-1&&(+s.pts-np)<0.25*np+150){s.pts=Math.max(0,Math.round(+s.pts-np))}MIG[s.id]=1}delete s.nb;s.noor=np;NMAP[s.id]=np}
-else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np};NMAP[s.id]=np;MIG[s.id]=1;tgt.students.push(s);used.add(s);ad++}
+if(s){used.add(s);m++;if(!MIG[s.id]){if(typeof s.nb==='number'){s.pts=Math.max(0,Math.round((+s.pts||0)-s.nb))}else if(np>=300&&(+s.pts||0)>=np-1&&(+s.pts-np)<0.25*np+150){s.pts=Math.max(0,Math.round(+s.pts-np))}MIG[s.id]=1}delete s.nb;s.noor=np+bonusOf(s.id);NMAP[s.id]=s.noor}
+else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np+bonusOf(st.id)};NMAP[s.id]=np+bonusOf(st.id);MIG[s.id]=1;tgt.students.push(s);used.add(s);ad++}
 {const base=String(s.note||'').split(' | ').filter(x=>x&&!/^ترتيب نور/.test(x.trim())).join(' | ');s.note=(base?base+' | ':'')+'ترتيب نور: '+st.rank+' من 82'};upd++});
 try{dedupe(tgt,used)}catch(e){DUPR.push('خطأ دمج: '+(e&&e.message||e))}
 matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
@@ -142,9 +145,25 @@ function sizeC(){cv.width=innerWidth;cv.height=innerHeight}sizeC();
 function loop(){if(!alive)return;g2.clearRect(0,0,cv.width,cv.height);const now=performance.now();if(now<spawnUntil){for(let i=0;i<10;i++)P.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*5,vy:2+Math.random()*5,r:4+Math.random()*7,c:'hsl('+(Math.random()*360|0)+',95%,60%)',a:Math.random()*6,va:(Math.random()-.5)*.4})}
 for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.a+=p.va;if(p.y>cv.height+20){P.splice(i,1);continue}g2.save();g2.translate(p.x,p.y);g2.rotate(p.a);g2.fillStyle=p.c;g2.fillRect(-p.r,-p.r/2,p.r*2,p.r);g2.restore()}
 raf=requestAnimationFrame(loop)}
+function rewards(ov,x,k){const key=x.c.id+'|'+k;S.botmNoor=S.botmNoor||{};const ids=x.w.map(r=>r.s.id);let fresh=false;
+if(!S.botmNoor[key]){const ts=Date.now();S.plog=S.plog||[];ids.forEach(id=>{if(window.__nb.add(id,key,30)){fresh=true;S.plog.push({id:uid(),sid:id,cid:x.c.id,crit:'مكافأة طالب الشهر: +30 نقطة نور (في كلاسي فقط)',v:0,i:'🏆',ts:ts,b:1,nb:30})}});S.botmNoor[key]=ids;S.botmAw=S.botmAw||{};if(!S.botmAw[key])S.botmAw[key]=ids;save();render()}
+const st=document.createElement('div');st.id='bmrw';st.style.cssText='margin-top:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:380px;margin-left:auto;margin-right:auto;text-align:center';
+const nm0=x.w[0].s;const idl=ids.join(',');
+function draw(){const given=!!S.botmNoor[key];st.innerHTML=`<div style="font-size:20px;font-weight:800">🎁 مكافآت طالب الشهر</div>
+<div class="card" style="border:2px solid #ffd43b;margin:0"><div style="font-size:24px">⭐ +30 نقطة نور</div><div class="muted" style="margin:4px 0">${given?(fresh?'أُضيفت الآن':'تمت إضافتها سابقا (لا تتكرر)'):'تم التراجع عنها'} · في كلاسي فقط، لا تُرسل إلى منصة نور</div>${given?'<button class="warn sm" id="bmundo">↩ تراجع</button>':'<button class="ok sm" id="bmredo">إضافة +30 مرة أخرى</button>'}</div>
+<div class="card" style="border:2px solid #ffd43b;margin:0"><div style="font-size:24px">🎟 كوبون «أنا مجيد»</div><div class="row" style="justify-content:center;margin-top:6px"><button id="bmcp">🖼 عرض / حفظ / مشاركة</button></div></div>
+<div class="card" style="border:2px solid #ffd43b;margin:0"><div style="font-size:24px">📜 شهادة تقدير</div><div class="row" style="justify-content:center;margin-top:6px"><button id="bmce">👁 عرض</button><button class="sec" id="bmcp2">🖨 PDF / طباعة</button></div></div>`;
+const q=i=>st.querySelector(i);
+if(q('#bmundo'))q('#bmundo').onclick=()=>{S.plog=S.plog||[];ids.forEach(id=>{if(window.__nb.del(id,key))S.plog.push({id:uid(),sid:id,cid:x.c.id,crit:'تراجع: مكافأة طالب الشهر (-30 نور)',v:0,i:'↩',ts:Date.now(),b:1})});delete S.botmNoor[key];if(S.botmAw)delete S.botmAw[key];fresh=false;save();render();draw()};
+if(q('#bmredo'))q('#bmredo').onclick=()=>{rewards2()};
+q('#bmcp').onclick=()=>botmCoupon(x.c.id,ids,k);
+q('#bmce').onclick=()=>{ov.style.zIndex=9000;celStyle();celClose();const o=document.createElement('div');o.id='celov';document.body.appendChild(o);botmCert(x.c.id,idl)};
+q('#bmcp2').onclick=()=>{const D=certData(x.c.id,ids[0]);if(D)prnOpen(certHTML(D,nm0,true))}}
+function rewards2(){const ts=Date.now();S.plog=S.plog||[];ids.forEach(id=>{if(window.__nb.add(id,key,30)){fresh=true;S.plog.push({id:uid(),sid:id,cid:x.c.id,crit:'مكافأة طالب الشهر: +30 نقطة نور (في كلاسي فقط)',v:0,i:'🏆',ts:ts,b:1,nb:30})}});S.botmNoor[key]=ids;S.botmAw=S.botmAw||{};S.botmAw[key]=ids;save();render();draw()}
+draw();ov.querySelector('#bmbt').after(st)}
 function showName(sound){done=true;const n=ov.querySelector('#bmn');n.style.cssText='font-size:'+(names.length>28?'34px':'44px')+';font-weight:900;line-height:1.3;color:#ffd43b;text-shadow:0 0 30px #ff9500;animation:bmname .7s ease-out';n.textContent=names;ov.querySelector('#bmt').textContent='🎉 طالب الشهر · '+x.c.name+' 🎉';ov.querySelector('#bmsub').textContent=mLabel(k)+' · '+f1(x.w[0].sc);
 ov.querySelector('#bmbt').innerHTML=x.w.map(r=>'<button class="sec" onclick="botmImg(\''+r.c.id+'\',\''+r.s.id+'\')">📸 بطاقة</button>').join('');
-ov.querySelector('#bmskip').style.display='none';ov.querySelector('#bmstop').textContent='✕ إغلاق';
+ov.querySelector('#bmskip').style.display='none';ov.querySelector('#bmstop').textContent='✕ إغلاق';ov.style.justifyContent='flex-start';ov.style.overflowY='auto';ov.style.paddingTop='56px';ov.style.paddingBottom='90px';try{rewards(ov,x,k)}catch(e){}
 if(sound){spawnUntil=performance.now()+5000;try{navigator.vibrate&&navigator.vibrate([200,80,200,80,400])}catch(e){}}else{spawnUntil=performance.now()+1500}}
 ov.querySelector('#bmstop').onclick=close;
 ov.querySelector('#bmskip').onclick=()=>{stopAll();alive=true;showName(false);raf=requestAnimationFrame(loop)};
@@ -177,3 +196,16 @@ return bar+_st()}}catch(e){}
 /* v14: class tabs on every class-dependent page */
 try{const cbar=()=>{const cs=S.classes||[];if(cs.length<2)return '';const lab=(c,i)=>cs.length===3?'5.'+(i+1):c.name;return `<div class="card" style="padding:8px"><div class="ptabs" style="display:flex;gap:6px;flex-wrap:wrap">${cs.map((c,i)=>`<button class="${c.id===cur?'on':''}" style="flex:1;min-width:90px" onclick="cur='${c.id}';render()">${esc(lab(c,i))} (${c.students.length})</button>`).join('')}</div></div>`};
 ['snotes','att','grades','gstat','pts','skl','rep'].forEach(k=>{const f=VIEWS[k];if(typeof f==='function')VIEWS[k]=function(){const h=f.apply(this,arguments);return h?cbar()+h:h}})}catch(e){}
+
+window.botmCoupon=function(cid,ids,k){try{const c=S.classes.find(z=>z.id===cid);const s=c.students.find(z=>z.id===ids[0]);const names=ids.map(i=>(c.students.find(z=>z.id===i)||{}).name).filter(Boolean).join(' ، ');
+const cv=document.createElement('canvas');cv.width=1080;cv.height=720;const g=cv.getContext('2d');g.direction='rtl';g.textAlign='center';
+g.fillStyle='#050b16';g.fillRect(0,0,1080,720);g.strokeStyle='#ffd43b';g.lineWidth=10;g.strokeRect(24,24,1032,672);g.setLineDash([16,12]);g.lineWidth=3;g.strokeRect(50,50,980,620);g.setLineDash([]);
+g.fillStyle='#ffd43b';g.font='bold 80px Tahoma,Arial';g.fillText('🎟 كوبون',540,150);g.font='bold 120px Tahoma,Arial';g.fillText('«أنا مجيد»',540,290);
+g.fillStyle='#ffffff';g.font='bold 54px Tahoma,Arial';g.fillText(names,540,400);g.font='34px Tahoma,Arial';g.fillStyle='#ffe58a';g.fillText('طالب الشهر · فصل '+c.name+' · '+mLabel(k),540,470);
+g.fillStyle='#ffffff';g.font='30px Tahoma,Arial';g.fillText('صالح لمرة واحدة · يُسلَّم للمعلم',540,540);
+g.strokeStyle='#ffd43b';g.lineWidth=2;g.beginPath();g.moveTo(340,640);g.lineTo(740,640);g.stroke();g.fillStyle='#ffd43b';g.font='bold 32px Arial';g.fillText('Mr.Mahmoud Fouad',540,675);
+const url=cv.toDataURL('image/png');const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:10001;background:#050b16;overflow:auto;padding:12px;text-align:center';
+o.innerHTML=`<div class="row" style="justify-content:center"><button class="bad" id="cpx">✕ إغلاق</button><a class="btn" download="anamajeed-${k}.png" href="${url}" style="background:#1b7a4a;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none">⬇ حفظ الصورة</a><button id="cpsh">📤 مشاركة</button><button class="sec" id="cppr">🖨 PDF / طباعة</button></div><img src="${url}" style="max-width:100%;margin-top:10px;border-radius:10px">`;document.body.appendChild(o);
+o.querySelector('#cpx').onclick=()=>o.remove();
+o.querySelector('#cppr').onclick=()=>{o.remove();prnOpen('<div style="text-align:center"><img src="'+url+'" style="max-width:100%"></div>')};
+o.querySelector('#cpsh').onclick=async()=>{try{const b=await (await fetch(url)).blob();const f=new File([b],'ana-majeed.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'كوبون أنا مجيد'});else toast('احفظ الصورة ثم شاركها')}catch(e){}}}catch(e){toast('تعذر إنشاء الكوبون')}};
