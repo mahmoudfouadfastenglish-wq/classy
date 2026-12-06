@@ -7,7 +7,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='7';
+const NSV='8';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -17,6 +17,14 @@ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},ak,b64(blo
 /* sorting: chosen metric drives the order, highest first, ties by name */
 try{const byName=(x,y)=>String(x.name).localeCompare(String(y.name),'ar');
 try{const _lc=String.prototype.localeCompare;String.prototype.localeCompare=function(o,l,op){if(l==='ar'){return _lc.call(nm(this),nm(o),'ar',op)}return _lc.call(this,o,l,op)}}catch(e){}
+
+try{window.noorMax=function(){let m=1;(S.classes||[]).forEach(c=>(c.students||[]).forEach(s=>{if(hasN(s)&&+s.noor>m)m=+s.noor}));return m};
+window.noorPct=function(s){return Math.max(0,Math.min(100,(+s.noor||0)/noorMax()*100))};
+window.ptsPct=function(c,s){const mp=Math.max(20,...c.students.map(x=>+x.pts||0));return Math.max(0,Math.min(100,(+(s&&s.pts)||0)/mp*100))};
+window.wParts=function(c,s){const w=WT();const anyG=c.students.some(hasG),anyP=c.students.some(x=>(+x.pts||0)!==0),anyN=c.students.some(hasN);const P=[];
+if(anyG)P.push({k:'g',w:+w.g,v:hasG(s)?Math.min(100,pctOf(c,s)):0});if(anyN)P.push({k:'n',w:+w.n,v:hasN(s)?noorPct(s):0});if(anyP)P.push({k:'p',w:+w.p,v:ptsPct(c,s)});return P};
+window.wScore=function(c,s){try{const P=wParts(c,s);const d=P.reduce((a,x)=>a+x.w,0);return d>0?P.reduce((a,x)=>a+x.w*x.v,0)/d:null}catch(e){return null}};
+if(window.VIEWS&&VIEWS.rank){const ov=VIEWS.rank;VIEWS.rank=function(){return String(ov.apply(this,arguments)).replace('إذا ناقص مصدر لطالب يُحسب من المصادر المتوفرة له فقط.','متوسط موزون: كل مصدر يتحول إلى نسبة من 100 (الرسمي من الدرجة الكاملة، نور من أعلى نور، نقاط كلاسي من أعلى طالب في الفصل)، والمصدر الناقص لطالب يُحسب صفرا.')}}}catch(e){}
 if(typeof sortedStu==='function'){const old=sortedStu;window.sortedStu=function(c){const m=PS&&PS.sort;const a=[...c.students];
 if(m==='pts')return a.sort((x,y)=>((+y.pts||0)-(+x.pts||0))||byName(x,y));
 if(m==='noor')return a.sort((x,y)=>{const v=s=>hasN(s)?+s.noor:-Infinity;return (v(y)-v(x))||byName(x,y)});
@@ -46,12 +54,12 @@ if(s){used.add(s);m++;if(typeof s.nb==='number'){s.pts=Math.round((+s.pts||0)-s.
 else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np};tgt.students.push(s);used.add(s);ad++}
 s.note=(s.note&&!/^ترتيب نور/.test(s.note)?s.note+' | ':'')+'ترتيب نور: '+st.rank+' من 82';upd++});
 matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
-try{const mx=Math.max(0,...D.classes.flatMap(c=>c.students.map(x=>Math.round(x.pts))));const nmA=Math.ceil(mx/1000)*1000||100;S.wt=Object.assign({},S.wt||{});if(!(+S.wt.nm>100)||S.wtNmAuto===S.wt.nm){S.wt.nm=nmA;S.wtNmAuto=nmA}}catch(e){}if(S.wtSet!=='80-10-10'){S.wt.g=80;S.wt.p=10;S.wt.n=10;S.wtSet='80-10-10'}S.noorT=D.read;S.noorV=7;S.noorRep='مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
+try{const mx=Math.max(0,...D.classes.flatMap(c=>c.students.map(x=>Math.round(x.pts))));const nmA=Math.ceil(mx/1000)*1000||100;S.wt=Object.assign({},S.wt||{});if(!(+S.wt.nm>100)||S.wtNmAuto===S.wt.nm){S.wt.nm=nmA;S.wtNmAuto=nmA}}catch(e){}if(S.wtSet!=='80-10-10'){S.wt.g=80;S.wt.p=10;S.wt.n=10;S.wtSet='80-10-10'}S.noorT=D.read;S.noorV=8;S.noorRep='رسمي: '+S.classes.reduce((a,c)=>a+c.students.filter(hasG).length,0)+' طالب · مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
 async function askKey(){let v='';try{v=await navigator.clipboard.readText()}catch(e){}if(!setKey(v)){v=prompt('الصق مفتاح نور أو الرابط كاملا');if(!v||!setKey(v)){if(v)alert('مفتاح غير صحيح');return}}run()}
 let busy=false;
 async function run(){if(busy)return;busy=true;try{const d=localStorage.getItem(LK);if(!d){banner('🔑 مفتاح نور غير موجود على هذا الجهاز: اضغط هنا للصق المفتاح',askKey);return}
 const r=await fetch('noor.enc?v='+Date.now(),{cache:'no-store'});if(!r.ok){banner('تعذر تحميل ملف نور ('+r.status+'): اضغط للمحاولة',()=>{busy=false;run()});return}
-const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===7){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
+const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===8){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
 let D;try{D=await dec(d,blob)}catch(e){banner('المفتاح غير صحيح لهذا الملف: اضغط للصق مفتاح جديد',()=>{try{localStorage.removeItem(LK)}catch(e){}busy=false;run()});return}
 const x=apply(D);banner('✅ نقاط نور '+D.read+': تمت مطابقة '+x.matched+' من '+x.total+(x.added?' (+'+x.added+' جدد)':''),()=>{busy=false;S.noorT='';run()})}catch(e){banner('تعذر تحميل نقاط نور: '+(e&&e.message||e)+' (اضغط للمحاولة)',()=>{busy=false;run()})}finally{busy=false}}
 const go=()=>{setTimeout(run,300);setTimeout(run,5000);setTimeout(run,15000)};if(document.readyState==='complete')go();else addEventListener('load',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
