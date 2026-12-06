@@ -1,3 +1,4 @@
+const NSV='28';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -9,7 +10,6 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='27';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -301,4 +301,20 @@ window.attnGo=function(cid){try{cur=cid;S.cur=cid;RS.t='fol';go('rep')}catch(e){
 window.attnStrip=function(){try{const L=attnList();if(!L.length)return '';const show=L.slice(0,4);return `<div class="card" style="border:3px solid #d97706"><h2>⚠ يحتاجون انتباه (${L.length})</h2>${show.map(o=>`<div style="padding:6px 2px;border-bottom:1px solid #2a3a5a;cursor:pointer" onclick="attnGo('${o.cid}')"><b>${esc(o.n)}</b> <span class="muted">(${esc(o.cn)})</span><br><span style="color:#fbbf24">${esc(o.w)}</span></div>`).join('')}${L.length>4?`<div class="muted" style="padding-top:6px">+ ${L.length-4} آخرون</div>`:''}<div class="row" style="margin-top:8px"><button class="sec" onclick="attnGo('${L[0].cid}')">عرض تقرير المتابعة</button></div></div>`}catch(e){return ''}};
 const _home=VIEWS.home;VIEWS.home=function(){return attnStrip()+_home.apply(this,arguments)};
 setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='home')render()}catch(e){}},95)
+}catch(e){}
+
+/* v28: simplified one-screen lesson mode - big attendance toggle + quick +/- points per student, autosaved */
+try{
+window.les2Row=function(c,s,d){const v=s.att[d]||'n';const L={p:'حاضر',a:'غائب',l:'متأخر',e:'بعذر',n:'—'};const CL={p:'#1b7a43',a:'#b3261e',l:'#b45309',e:'#1d4e89',n:'#475569'};
+return `<div id="l2r_${s.id}" style="padding:8px 4px;border-bottom:1px solid #2a3a5a"><div style="font-size:19px;font-weight:800;margin-bottom:6px">${esc(s.name)}</div><div style="display:flex;align-items:center;gap:8px"><button onclick="cycL2('${s.id}')" style="flex:1;background:${CL[v]};color:#fff;border:0;font-size:17px;font-weight:800;padding:13px 8px;border-radius:12px;min-width:92px">${L[v]}</button><button onclick="ptsL2('${s.id}',-1)" style="background:#b3261e;color:#fff;border:0;font-size:26px;font-weight:900;padding:8px 16px;border-radius:12px">−</button><span style="min-width:44px;text-align:center;font-size:20px;font-weight:900;color:#ffd43b">${s.pts}</span><button onclick="ptsL2('${s.id}',1)" style="background:#1b7a43;color:#fff;border:0;font-size:26px;font-weight:900;padding:8px 16px;border-radius:12px">+</button></div></div>`};
+window.cycL2=function(id){const c=C(),d=today(),s=c.students.find(x=>x.id===id);if(!s)return;const O=['n','p','a','l','e'];s.att[d]=O[(O.indexOf(s.att[d]||'n')+1)%5];save();les2Paint(c,d)};
+window.ptsL2=function(id,n){addP(id,n);const c=C(),d=today();const s=c.students.find(x=>x.id===id);const el=document.getElementById('l2r_'+id);if(el&&s)el.outerHTML=les2Row(c,s,d)};
+window.les2Paint=function(c,d){az(c).forEach(s=>{const el=document.getElementById('l2r_'+s.id);if(el)el.outerHTML=les2Row(c,s,d)});les2Cnt(c,d)};
+window.les2Cnt=function(c,d){let p=0,a=0,l=0;c.students.forEach(s=>{const v=s.att[d];if(v==='p')p++;else if(v==='a')a++;else if(v==='l')l++});const e=document.getElementById('l2cnt');if(e)e.textContent='حاضر '+p+' · متأخر '+l+' · غائب '+a+' · من '+c.students.length};
+window.allPresent2=function(){const c=C(),d=today();c.students.forEach(s=>s.att[d]='p');save();les2Paint(c,d)};
+window.lesson2=function(){const c=C();if(!c)return;const d=today();try{const old=document.getElementById('les');if(old)old.remove()}catch(e){}
+const o=document.createElement('div');o.className='lesson';o.id='les';
+o.innerHTML=`<div class="lhead"><div><div class="lh-n">⚡ ${esc(c.name)}</div><div class="muted">${dateAr()} · الغياب والنقاط في شاشة واحدة</div></div><div class="lh-b"><button class="ok" onclick="allPresent2()">✓ الكل حاضر</button><button class="bad" onclick="closeLesson()">✕ إنهاء</button></div></div><div id="l2cnt" class="muted" style="padding:8px 2px;font-size:17px;font-weight:800"></div><div style="padding-bottom:40px">${az(c).map(s=>les2Row(c,s,d)).join('')}</div>`;
+document.body.appendChild(o);les2Cnt(c,d)};
+const _lsn=window.lesson;window.lesson=function(){_lsn.apply(this,arguments);try{const b=document.querySelector('#les .lh-b');if(b&&!document.getElementById('l2btn')){const nb=document.createElement('button');nb.id='l2btn';nb.className='ok';nb.textContent='⚡ الشاشة المبسطة';nb.onclick=()=>lesson2();b.prepend(nb)}}catch(e){}};
 }catch(e){}
