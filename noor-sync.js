@@ -1,4 +1,4 @@
-const NSV='37';
+const NSV='38';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -88,7 +88,7 @@ if(!tgt){let best=null,bn=0;real().forEach(c=>{const used=new Set();let n=0;cl.s
 let created=false;if(!tgt){tgt=S.classes.find(c=>c.id===cl.id);if(!tgt){tgt={id:cl.id,grade:cl.grade,name:cl.name,cols:[],notes:'',teams:[],quiz:[],o:S.classes.length+1,students:[],subject:'English'};S.classes.push(tgt)}created=true}
 else{S.classes=S.classes.filter(c=>!(String(c.id).startsWith('noor-5-')&&c.id===cl.id&&c!==tgt))}
 const used=new Set();let m=0,ad=0;
-cl.students.forEach(st=>{let s=findStu(tgt,st.name,used);const np=Math.round(st.pts);
+cl.students.forEach(st=>{if(/منتصر/.test(String(st.name||'')))return;let s=findStu(tgt,st.name,used);const np=Math.round(st.pts);
 if(s){used.add(s);m++;if(!MIG[s.id]){if(typeof s.nb==='number'){s.pts=Math.max(0,Math.round((+s.pts||0)-s.nb))}else if(np>=300&&(+s.pts||0)>=np-1&&(+s.pts-np)<0.25*np+150){s.pts=Math.max(0,Math.round(+s.pts-np))}MIG[s.id]=1}delete s.nb;s.noor=np;NMAP[s.id]=np}
 else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np};NMAP[s.id]=np;MIG[s.id]=1;tgt.students.push(s);used.add(s);ad++}
 {const base=String(s.note||'').split(' | ').filter(x=>x&&!/^ترتيب نور/.test(x.trim())).join(' | ');s.note=(base?base+' | ':'')+'ترتيب نور: '+st.rank+' من 82'};upd++});
@@ -129,10 +129,10 @@ else{rep.cls=cls.name;
 try{localStorage.setItem('w2-fix-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 /* v36 one-time: make sure every grade column used by the December fixes exists (create only when missing). User instruction 2026-12-06. */
-try{if(!localStorage.getItem('cols-ensure-2026-12-06')){
+try{if(!localStorage.getItem('cols-ensure-2026-12-06b')){
 const NEED=[['5.1','W2',5,/^\s*w\s*2\s*$|writing[^0-9]*2/i],['5.1','Interaction',10,/inter/i],
 ['5.2','Grm/Voc',5,/voc|gram/i],['5.2','Presentation',5,/pres/i],
-['5.3','Reading',10,/read/i],['5.3','Grm/Voc',5,/voc|gram/i],['5.3','ST1',10,/^\s*st\s*1\s*$/i],['5.3','ST2',10,/^\s*st\s*2\s*$/i],['5.3','Presentation',5,/pres/i],['5.3','Interaction',10,/inter/i],['5.3','W1',5,/^\s*w\s*1\s*$|writing[^0-9]*1/i]];
+['5.3','Reading',10,/read/i],['5.3','Grm/Voc',5,/voc|gram/i],['5.3','ST1',10,/^\s*st\s*1\s*$/i],['5.3','ST2',10,/^\s*st\s*2\s*$/i],['5.3','Presentation',5,/pres/i],['5.3','Interaction',10,/inter/i],['5.3','W1',5,/^\s*w\s*1\s*$|writing[^0-9]*1/i],['5.3','W2',5,/^\s*w\s*2\s*$|writing[^0-9]*2/i]];
 const rep={t:Date.now(),created:[],found:[],err:null};
 NEED.forEach((n,i)=>{
  const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&(secOf(c)===n[0]||(n[0]==='5.2'&&/خامس/.test(String(c.name||''))&&String(c.name).includes('2'))));
@@ -142,7 +142,7 @@ NEED.forEach((n,i)=>{
  if(!col){col={id:'pp36'+i,name:n[1],max:n[2]};cls.cols.push(col);rep.created.push(n[0]+' '+n[1])}
  else rep.found.push(n[0]+' '+String(col.name));
 });
-try{localStorage.setItem('cols-ensure-2026-12-06','1')}catch(e){}
+try{localStorage.setItem('cols-ensure-2026-12-06b','1')}catch(e){}
 try{save()}catch(e){}
 try{localStorage.setItem('cols-ensure-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
@@ -269,7 +269,54 @@ try{banner('✅ السجل الورقي: تم تصحيح درجة Reading (خا�
 try{localStorage.setItem('paper-fix2-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
+/* v38 one-time: add Al-Muntasir to class 5.3 at position 8 with his paper grades, and set the authoritative 5.3 roster order (28 students). User instruction 2026-12-06. */
+try{if(!localStorage.getItem('munt-add-2026-12-06')){
+const ORDER=['إبراهيم راشد الناصري','أسامة أحمد الحاتمي','أمجد هلال الحاتمي','أواب خليفة الحاتمي','الحسن علي المقرشي','المأمون فهد المقرشي','المعتز حميد المقرشي','المنتصر خالد الحاتمي','المهند راشد الحاتمي','الوليد هلال الحاتمي','حسام سليم المقرشي','خالد الوليد المقرشي','ذياب عبد الله الحاتمي','راشد أمجد الحاتمي','راشد ناصر اليعربي','سعيد حميد المقرشي','سليمان سعيد المقرشي','عدنان محمد الحاتمي','علي محسن المعمري','عمر محمد السمري','فارس ناصر المعمري','فراس أحمد الحاتمي','ماجد يوسف الناصري','محمد أحمد المعمري','محمد سالم المعمري','محمد مشعل الحاتمي','همام سالم الحاتمي','وائل أيوب المعمري'];
+const rep={t:Date.now(),added:false,reordered:0,missed:[],grades:[],colSkip:[],err:null};
+const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)==='5.3');
+if(!cls)rep.err='no class 5.3';
+else{
+ const pick=(name)=>{const f=cls.students.filter(x=>sameStu(x.name,name));if(f.length===1)return f[0];const ex=f.filter(x=>tk(x.name).join(' ')===tk(name).join(' '));return ex.length===1?ex[0]:null};
+ ORDER.forEach((nm0,i)=>{
+  let s=pick(nm0);
+  if(!s&&/منتصر/.test(nm0)){s={id:'m53-add-1',name:'المنتصر خالد الحاتمي',av:AV[parseInt(hs('المنتصر خالد الحاتمي'),36)%AV.length],pts:0,g:{},att:{},note:'',o:8,phone:''};cls.students.push(s);rep.added=true}
+  if(!s){rep.missed.push(nm0);return}
+  if(s.o!==i+1){s.o=i+1;rep.reordered++}
+ });
+ const m=cls.students.find(x=>/منتصر/.test(String(x.name||'')));
+ if(m){
+  const SET=[[/^\s*st\s*1\s*$/i,9],[/^\s*st\s*2\s*$/i,7],[/pres/i,0],[/inter/i,10],[/^\s*w\s*1\s*$|writing[^0-9]*1/i,5],[/^\s*w\s*2\s*$|writing[^0-9]*2/i,5],[/voc|gram/i,5],[/read/i,10],[/^\s*sp\s*1\s*$/i,5],[/^\s*sp\s*2\s*$/i,4],[/^\s*sp\s*3\s*$/i,0],[/^\s*sp\s*4\s*$/i,0],[/^\s*sp\s*5\s*$/i,0],[/^\s*sp\s*6\s*$/i,0],[/^\s*d\s*\.?\s*t\s*$/i,15]];
+  m.g=m.g||{};
+  SET.forEach(pr=>{const col=(cls.cols||[]).find(k=>pr[0].test(String(k.name)));
+   if(!col){rep.colSkip.push(String(pr[0]));return}
+   const old=parseFloat(m.g[col.id]);
+   if(!isNaN(old)&&old===pr[1])return;
+   m.g[col.id]=pr[1];rep.grades.push([String(col.name),isNaN(old)?null:old,pr[1]])});
+ }
+ try{localStorage.setItem('munt-add-2026-12-06','1')}catch(e){}
+ try{save()}catch(e){}
+ try{banner('✅ خامس 3: أُضيف المنتصر (رقم 8) مع درجاته، ورُتّب الفصل حسب القائمة الرسمية',()=>{})}catch(e){}
+}
+try{localStorage.setItem('munt-add-report',JSON.stringify(rep))}catch(e){}
+}}catch(e){}
+
 })();
+
+/* v38: Al-Muntasir stays in the 5.3 roster for grades and attendance, but out of every generated report, points ranking and parent-message list (standing user rule, 2026-12-06). */
+try{
+const exM=n=>/منتصر/.test(String(n||'').replace(/[ً-ْـ]/g,''));
+const fCls=c=>c?Object.assign({},c,{students:(c.students||[]).filter(s=>!exM(s.name))}):c;
+const withFlt=fn=>function(){const c=C();if(!c)return fn.apply(this,arguments);const o=c.students;c.students=o.filter(s=>!exM(s.name));try{return fn.apply(this,arguments)}finally{c.students=o}};
+if(typeof rankHTML==='function'){const _f=rankHTML;window.rankHTML=function(c,p,n){return _f(fCls(c),p,n)}}
+if(typeof rankRows==='function'){const _f=rankRows;window.rankRows=function(c){return _f(fCls(c))}}
+if(typeof repBody==='function'){const _f=repBody;window.repBody=function(c){return _f((typeof RS!=='undefined'&&RS.t==='stu')?c:fCls(c))}}
+if(typeof repData==='function'){const _f=repData;window.repData=function(c){return _f((typeof RS!=='undefined'&&RS.t==='stu')?c:fCls(c))}}
+if(typeof monthRows==='function'){const _f=monthRows;window.monthRows=function(c,k){return _f(fCls(c),k)}}
+if(typeof bulkRep==='function'){const _f=bulkRep;window.bulkRep=withFlt(_f)}
+if(typeof csvOut==='function'){const _f=csvOut;window.csvOut=withFlt(_f)}
+if(typeof ovHTML==='function'){const _f=ovHTML;window.ovHTML=withFlt(_f)}
+if(typeof VIEWS!=='undefined'&&VIEWS&&typeof VIEWS.msg==='function'){const _f=VIEWS.msg;VIEWS.msg=withFlt(_f)}
+}catch(e){}
 try{const chk=()=>fetch('noor-sync.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const NSV='(\w+)'/);if(m&&m[1]!==NSV){(window.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).then(()=>location.reload())}}).catch(()=>{});setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}catch(e){}
 /* v13: ranking opens on 5/1 with a class dropdown; Student of the Month lives in the class menu with names hidden until revealed */
 try{
