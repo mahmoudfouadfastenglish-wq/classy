@@ -108,6 +108,62 @@ const _rk=VIEWS.rank;
 VIEWS.rank=function(){let h=_rk();try{const b=botmCard();if(b&&h.startsWith(b))h=h.slice(b.length)}catch(e){}
 const cs=S.classes||[];const sel=`<div class="card" style="padding:8px 12px"><div class="row" style="align-items:center;gap:8px"><b>🏫 الصف:</b><select aria-label="اختيار الصف" style="flex:1" onchange="cur=this.value;render()">${cs.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>`;
 return sel+h};
-const _cl=VIEWS.cls;
-VIEWS.cls=function(){let h=_cl();let b='';try{if(S.botmShow){b=botmCard()+`<div class="card" style="padding:8px 12px"><button class="sec" onclick="S.botmShow=false;save();render()">🙈 إخفاء الأسماء</button></div>`}else{b=`<div class="card" style="border:2px dashed #ffd43b;text-align:center"><b style="color:#ffd43b;font-size:1.15em">🏆 طالب الشهر</b><p class="muted" style="margin:6px 0">الأسماء مخفية للمفاجأة 🤫</p><button class="ok" onclick="S.botmShow=true;save();render()">👁 إظهار الأسماء</button></div>`}}catch(e){}return h+b};
+const _bh=window.boardHTML;
+window.boardHTML=function(ctx){let h=_bh.apply(this,arguments);try{if(typeof h!=='string'||ctx==='les')return h;
+const i=h.indexOf('aria-label="ترتيب الطلاب"');if(i<0)return h;const s0=h.lastIndexOf('<select',i),s1=h.indexOf('</select>',i)+9;
+const cur0=(PS.sort==='name'||!PS.sort)?'':PS.sort;
+const opts=[['','🔤 أبجدي'],['noor','🌐 نور'],['pts','⭐ نقاط Classy'],['final','🏆 النهائي']];
+const sel=`<select onchange="PS.sort=this.value;renderBoard()" aria-label="ترتيب الطلاب">${opts.map(([v,l])=>`<option value="${v}" ${cur0===v?'selected':''}>${l}</option>`).join('')}</select>`;
+const cs=S.classes||[];
+const bm=`<span class="row" style="gap:4px;align-items:center;flex-wrap:nowrap"><select id="bmcls" aria-label="طالب الشهر: اختيار الصف">${cs.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="sec" onclick="botmPeek(document.getElementById('bmcls').value)">🏆 طالب الشهر</button></span>`;
+return h.slice(0,s0)+sel+bm+h.slice(s1)}catch(e){return h}};
+window.botmPeek=function(cid,show){try{const k=(typeof MSEL!=='undefined'&&MSEL)||curMK();const R=monthWinners(k);const x=R.per.find(p=>p.c.id===cid);let o=document.getElementById('bmpeek');if(o)o.remove();o=document.createElement('div');o.id='bmpeek';o.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(5,11,22,.92);display:flex;align-items:center;justify-content:center;padding:16px';
+let body;if(!x||!x.w.length)body='<p>لا توجد بيانات كافية لهذا الشهر بعد</p>';
+else if(!show)body=`<div style="font-size:48px">🤫</div><p style="font-size:1.1em">طالب الشهر لفصل <b>${esc(x.c.name)}</b>: مفاجأة</p><button class="ok" onclick="botmShow('${cid}')">👁 إظهار الاسم</button>`;
+else body=`<div style="font-size:40px">🎉</div><p style="font-size:1.2em"><b style="color:#ffd43b">${x.w.map(r=>esc(r.s.name)).join(' ، ')}</b></p><p class="muted">${esc(x.c.name)} · ${mLabel(k)} · ${f1(x.w[0].sc)}</p><div class="row" style="justify-content:center">${x.w.map(r=>`<button class="sec sm" onclick="botmImg('${r.c.id}','${r.s.id}')">📸 بطاقة</button>`).join('')}<button class="ok sm" onclick="botmCelebrate('${x.c.id}','${x.w.map(r=>r.s.id).join(',')}')">🎉 احتفال</button></div>`;
+o.innerHTML=`<div class="card" style="max-width:360px;width:100%;text-align:center">${body}<div style="margin-top:10px"><button class="bad" onclick="document.getElementById('bmpeek').remove()">✕ إغلاق</button></div></div>`;document.body.appendChild(o)}catch(e){toast('تعذر العرض')}};
 }catch(e){}
+
+/* v13: Student of the Month reveal show: 30 s, 10..1 countdown with WebAudio drumroll, then name + confetti + fanfare */
+try{window.botmShow=function(cid){try{
+const k=(typeof MSEL!=='undefined'&&MSEL)||curMK();const R=monthWinners(k);const x=R.per.find(p=>p.c.id===cid);if(!x||!x.w.length){return botmPeek(cid,1)}
+['bmpeek','bmshow'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});
+if(!document.getElementById('bmcss')){const st=document.createElement('style');st.id='bmcss';st.textContent='@keyframes bmpop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}@keyframes bmflash{0%{background:#5a3b00}100%{background:#050b16}}@keyframes bmname{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.2) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}#bmshow button{font-size:16px;padding:10px 16px}';document.head.appendChild(st)}
+const ov=document.createElement('div');ov.id='bmshow';ov.style.cssText='position:fixed;inset:0;z-index:10000;background:#050b16;color:#ffd43b;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;overflow:hidden';
+ov.innerHTML='<canvas id="bmcv" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas><div style="position:relative;z-index:2;width:100%"><div id="bmt" style="font-size:22px;margin-bottom:8px">🏆 طالب الشهر · '+esc(x.c.name)+'</div><div id="bmn" style="font-size:min(46vw,220px);font-weight:900;line-height:1;color:#ffd43b;text-shadow:0 0 30px #ff9500">10</div><div id="bmsub" style="font-size:18px;color:#fff;margin-top:12px;min-height:50px">استعد... 🤫</div><div id="bmbt" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div></div><div style="position:absolute;bottom:18px;left:0;right:0;z-index:3;display:flex;gap:10px;justify-content:center"><button id="bmskip" class="sec">⏭ تخطي</button><button id="bmstop" class="bad">✕ إيقاف</button></div>';
+document.body.appendChild(ov);
+const TM=[];let ctx=null,raf=0,alive=true,done=false;
+const names=x.w.map(r=>r.s.name).join(' ، ');
+function stopAll(){alive=false;TM.forEach(clearTimeout);cancelAnimationFrame(raf);try{ctx&&ctx.close()}catch(e){}}
+function close(){stopAll();ov.remove()}
+const cv=ov.querySelector('#bmcv'),g2=cv.getContext('2d');const P=[];let spawnUntil=0;
+function sizeC(){cv.width=innerWidth;cv.height=innerHeight}sizeC();
+function loop(){if(!alive)return;g2.clearRect(0,0,cv.width,cv.height);const now=performance.now();if(now<spawnUntil){for(let i=0;i<10;i++)P.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*5,vy:2+Math.random()*5,r:4+Math.random()*7,c:'hsl('+(Math.random()*360|0)+',95%,60%)',a:Math.random()*6,va:(Math.random()-.5)*.4})}
+for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.a+=p.va;if(p.y>cv.height+20){P.splice(i,1);continue}g2.save();g2.translate(p.x,p.y);g2.rotate(p.a);g2.fillStyle=p.c;g2.fillRect(-p.r,-p.r/2,p.r*2,p.r);g2.restore()}
+raf=requestAnimationFrame(loop)}
+function showName(sound){done=true;const n=ov.querySelector('#bmn');n.style.cssText='font-size:'+(names.length>28?'34px':'44px')+';font-weight:900;line-height:1.3;color:#ffd43b;text-shadow:0 0 30px #ff9500;animation:bmname .7s ease-out';n.textContent=names;ov.querySelector('#bmt').textContent='🎉 طالب الشهر · '+x.c.name+' 🎉';ov.querySelector('#bmsub').textContent=mLabel(k)+' · '+f1(x.w[0].sc);
+ov.querySelector('#bmbt').innerHTML=x.w.map(r=>'<button class="sec" onclick="botmImg(\''+r.c.id+'\',\''+r.s.id+'\')">📸 بطاقة</button>').join('');
+ov.querySelector('#bmskip').style.display='none';ov.querySelector('#bmstop').textContent='✕ إغلاق';
+if(sound){spawnUntil=performance.now()+5000;try{navigator.vibrate&&navigator.vibrate([200,80,200,80,400])}catch(e){}}else{spawnUntil=performance.now()+1500}}
+ov.querySelector('#bmstop').onclick=close;
+ov.querySelector('#bmskip').onclick=()=>{stopAll();alive=true;showName(false);raf=requestAnimationFrame(loop)};
+raf=requestAnimationFrame(loop);
+try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();ctx.resume&&ctx.resume();
+const t0=ctx.currentTime+0.15,mst=ctx.createGain();mst.gain.value=.9;mst.connect(ctx.destination);
+const tone=(f,t,d,ty,gn,fe)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(fe)o.frequency.exponentialRampToValueAtTime(fe,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gn,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(mst);o.start(t);o.stop(t+d+0.05)};
+const nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const noise=(t,d,gn,hz,ty)=>{const s=ctx.createBufferSource();s.buffer=nb;const f=ctx.createBiquadFilter();f.type=ty||'bandpass';f.frequency.value=hz;const g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gn,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(mst);s.start(t);s.stop(t+d+0.05)};
+for(let i=0;i<10;i++){const T=t0+i*2.5;
+ tone(400+i*45,T,.14,'square',.16);
+ tone(70,T,.2,'sine',.9,35);tone(70,T+.3,.18,'sine',.7,35);
+ const step=Math.max(.045,.2-i*.016);for(let u=T+.45;u<T+2.45;u+=step)noise(u,.07,.07+i*.012,1800+i*150);
+ if(i>=7){tone(900+i*60,T+.5,.1,'square',.12);tone(900+i*60,T+1.2,.1,'square',.12)}}
+const rs=ctx.createOscillator(),rg=ctx.createGain();rs.type='sawtooth';rs.frequency.setValueAtTime(90,t0+10);rs.frequency.exponentialRampToValueAtTime(1400,t0+25);rg.gain.setValueAtTime(0.0001,t0+10);rg.gain.exponentialRampToValueAtTime(.16,t0+24.8);rg.gain.linearRampToValueAtTime(0.0001,t0+25);rs.connect(rg);rg.connect(mst);rs.start(t0+10);rs.stop(t0+25.1);
+const R0=t0+25;noise(R0,2.8,.8,3000,'highpass');tone(110,R0,.8,'sine',1,40);
+[[523,0],[659,.14],[784,.28],[1047,.42]].forEach(([f,d])=>{tone(f,R0+d,.4,'sawtooth',.28);tone(f*2,R0+d,.3,'square',.08)});
+[523,659,784,1047].forEach(f=>tone(f,R0+.7,2.2,'sawtooth',.2));
+for(let j=0;j<18;j++)tone(1500+Math.random()*2500,R0+.8+j*.22,.25,'sine',.1)
+}catch(e){}
+for(let i=0;i<10;i++)TM.push(setTimeout(()=>{if(!alive||done)return;const n=ov.querySelector('#bmn');n.textContent=10-i;n.style.animation='none';void n.offsetWidth;n.style.animation='bmpop .5s ease-out';n.style.color=i>=7?'#ff5a4d':'#ffd43b';ov.style.animation='none';void ov.offsetWidth;ov.style.animation='bmflash .6s ease-out';ov.querySelector('#bmsub').textContent=i<4?'استعد... 🤫':i<7?'الإثارة تزيد... 🔥':'لحظات ويظهر الاسم! 😱';try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},150+i*2500));
+TM.push(setTimeout(()=>{if(alive&&!done)showName(true)},150+25000));
+}catch(e){toast('تعذر العرض')}}}catch(e){}
