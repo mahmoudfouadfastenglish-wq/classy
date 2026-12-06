@@ -1,4 +1,4 @@
-const NSV='29';
+const NSV='30';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -341,4 +341,18 @@ ov.querySelector('#wcsh').onclick=async()=>{try{const b=await (await fetch(url))
 try{const st=document.createElement('style');st.textContent='html,body{background:#0f1b2d!important}html{scrollbar-color:#22324f #0f1b2d}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0f1b2d}::-webkit-scrollbar-thumb{background:#22324f;border-radius:6px}';document.head.appendChild(st)}catch(e){}
 const _st=VIEWS.stats;VIEWS.stats=function(){return wkStrip()+_st.apply(this,arguments)};
 setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='stats')render()}catch(e){}},96)
+}catch(e){}
+
+/* v30: monthly Noor-ready summary - one page per class with the 80/10/10 breakdown, laid out for fast Noor entry */
+try{
+window.noorSum=function(){try{const c=C();if(!c)return;const ex=n=>/منتصر/.test(String(n||'').replace(/[ً-ْـ]/g,''));
+const rows=c.students.filter(s=>!ex(s.name)).map(s=>{const off=hasG(s)?pctOf(c,s):null;const nr=hasN(s)?Math.round(noorPct(s)):null;const cp=Math.round(ptsPct(c,s));const fin=wScore(c,s);return {n:s.name,off,nr,cp,fin:fin===null?null:Math.round(fin)}}).sort((a,b)=>(b.fin===null?-1:b.fin)-(a.fin===null?-1:a.fin));
+const mLab=dateAr();
+const o=document.createElement('div');o.className='lesson';o.id='les';
+o.innerHTML=`<div class="lhead"><div><div class="lh-n">📋 ملخص نور الشهري - ${esc(c.name)}</div><div class="muted">${mLab} · الرسمي 80 + نور 10 + Classy 10 · جاهز للإدخال في نور</div></div><div class="lh-b"><button class="sec" id="nsp">🖨 طباعة / PDF</button><button class="bad" onclick="closeLesson()">✕ إغلاق</button></div></div><div><table style="width:100%;font-size:15px;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:24px"><col><col style="width:56px"><col style="width:48px"><col style="width:52px"><col style="width:58px"></colgroup><tr><th style="padding:4px 1px">#</th><th style="text-align:right;padding:4px 2px">الطالب</th><th style="padding:4px 1px">الرسمي<br>80</th><th style="padding:4px 1px">نور<br>10</th><th style="padding:4px 1px">Classy<br>10</th><th style="padding:4px 1px">النهائي<br>100</th></tr>${rows.map((r,i)=>`<tr><td style="padding:5px 1px;text-align:center">${i+1}</td><td style="font-size:15px;font-weight:700;text-align:right;padding:5px 2px;word-wrap:break-word">${esc(r.n)}</td><td style="text-align:center;padding:5px 1px">${r.off===null?'—':r.off+'%'}</td><td style="text-align:center;padding:5px 1px">${r.nr===null?'—':r.nr+'%'}</td><td style="text-align:center;padding:5px 1px">${r.cp}%</td><td style="text-align:center;padding:5px 1px;font-weight:900;color:#ffd43b;font-size:17px">${r.fin===null?'—':r.fin}</td></tr>`).join('')}</table></div>`;
+document.body.appendChild(o);
+o.querySelector('#nsp').onclick=()=>{prnOpen(`<h2 style="text-align:center">ملخص نور الشهري - ${esc(c.name)} - ${mLab}</h2><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;text-align:center"><tr><th>#</th><th>الطالب</th><th>الرسمي (80)</th><th>نور (10)</th><th>Classy (10)</th><th>النهائي /100</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td style="text-align:right">${esc(r.n)}</td><td>${r.off===null?'—':r.off+'%'}</td><td>${r.nr===null?'—':r.nr+'%'}</td><td>${r.cp}%</td><td><b>${r.fin===null?'—':r.fin}</b></td></tr>`).join('')}</table>`)};
+}catch(e){toast('تعذر إنشاء الملخص')}};
+const _st2=VIEWS.stats;VIEWS.stats=function(){const h=_st2.apply(this,arguments);const btn=`<div class="card" style="border:3px solid #1b7a43"><h2>📋 ملخص نور الشهري</h2><p class="muted">جدول واحد لكل طالب: الرسمي (80) ونور (10) ونقاط Classy (10) والنهائي من 100، مرتب من الأعلى، جاهز للنسخ إلى نور نهاية الشهر.</p><button class="ok" style="font-size:1.1em" onclick="noorSum()">📋 فتح ملخص نور الشهري</button></div>`;return h+btn};
+setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='stats')render()}catch(e){}},97)
 }catch(e){}
