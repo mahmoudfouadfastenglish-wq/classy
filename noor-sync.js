@@ -1,4 +1,4 @@
-const NSV='35';
+const NSV='36';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -128,6 +128,25 @@ else{rep.cls=cls.name;
  }}
 try{localStorage.setItem('w2-fix-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
+/* v36 one-time: make sure every grade column used by the December fixes exists (create only when missing). User instruction 2026-12-06. */
+try{if(!localStorage.getItem('cols-ensure-2026-12-06')){
+const NEED=[['5.1','W2',5,/^\s*w\s*2\s*$|writing[^0-9]*2/i],['5.1','Interaction',10,/inter/i],
+['5.2','Grm/Voc',5,/voc|gram/i],['5.2','Presentation',5,/pres/i],
+['5.3','Reading',10,/read/i],['5.3','Grm/Voc',5,/voc|gram/i],['5.3','ST1',10,/^\s*st\s*1\s*$/i],['5.3','ST2',10,/^\s*st\s*2\s*$/i],['5.3','Presentation',5,/pres/i],['5.3','Interaction',10,/inter/i],['5.3','W1',5,/^\s*w\s*1\s*$|writing[^0-9]*1/i]];
+const rep={t:Date.now(),created:[],found:[],err:null};
+NEED.forEach((n,i)=>{
+ const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&(secOf(c)===n[0]||(n[0]==='5.2'&&/خامس/.test(String(c.name||''))&&String(c.name).includes('2'))));
+ if(!cls){rep.err='no class '+n[0];return}
+ cls.cols=cls.cols||[];
+ let col=cls.cols.find(k=>n[3].test(String(k.name)));
+ if(!col){col={id:'pp36'+i,name:n[1],max:n[2]};cls.cols.push(col);rep.created.push(n[0]+' '+n[1])}
+ else rep.found.push(n[0]+' '+String(col.name));
+});
+try{localStorage.setItem('cols-ensure-2026-12-06','1')}catch(e){}
+try{save()}catch(e){}
+try{localStorage.setItem('cols-ensure-report',JSON.stringify(rep))}catch(e){}
+}}catch(e){}
+
 /* v33 one-time: Writing 2 redo raises for class 5.1, keep the higher mark. User instruction 2026-12-06. Only the W2 column in 5.1 is touched; ambiguous or missing names are skipped and recorded. */
 try{if(!localStorage.getItem('w2-fix-2026-12-51')){
 const R=[['أحمد حمد النيري',2],['أنس حمود المعمري',1],['حمد هزاع المعمري',5],['هزاع سعيد الحاتمي',4]];
@@ -200,6 +219,33 @@ else{rep.cls=cls.name;
   try{banner('✅ Reading (5.3): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
  }}
 try{localStorage.setItem('rd-fix-53-report',JSON.stringify(rep))}catch(e){}
+}}catch(e){}
+
+
+/* v36 one-time: paper-gradebook alignment (5.1 Interaction, 5.2 Presentation, 5.3 Grm/Voc). User instruction 2026-12-06. Higher marks are kept (retake rule); only the listed cells are touched. */
+try{if(!localStorage.getItem('paper-fix-2026-12-06')){
+const R=[['5.1',['إسماعيل ياسر المقرشي'],/inter/i,8],
+['5.2',['المؤيد راشد الحاتمي'],/pres/i,4],
+['5.3',['الحسن علي المقرشي'],/voc|gram/i,5],
+['5.3',['حسام سليم المقرشي'],/voc|gram/i,5],
+['5.3',['خالد الوليد المقرشي'],/voc|gram/i,3],
+['5.3',['راشد ناصر اليعربي'],/voc|gram/i,4]];
+const rep={t:Date.now(),applied:[],kept:[],missing:[],err:null};
+R.forEach(r=>{
+ const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&(secOf(c)===r[0]||(r[0]==='5.2'&&/خامس/.test(String(c.name||''))&&String(c.name).includes('2'))));
+ if(!cls){rep.missing.push('class '+r[0]);return}
+ const col=(cls.cols||[]).find(k=>r[2].test(String(k.name)));
+ if(!col){rep.missing.push(r[0]+' missing col');return}
+ let s=null;
+ for(const nm0 of r[1]){const f=cls.students.filter(x=>sameStu(x.name,nm0));if(f.length===1){s=f[0];break}const ex=f.filter(x=>tk(x.name).join(' ')===tk(nm0).join(' '));if(ex.length===1){s=ex[0];break}}
+ if(!s){rep.missing.push(r[1][0]);return}
+ s.g=s.g||{};const old=parseFloat(s.g[col.id]);
+ if(!isNaN(old)&&old>=r[3]){rep.kept.push([r[1][0],old]);return}
+ s.g[col.id]=r[3];rep.applied.push([r[1][0],isNaN(old)?null:old,r[3],String(col.name)])});
+try{localStorage.setItem('paper-fix-2026-12-06','1')}catch(e){}
+try{save()}catch(e){}
+try{banner('✅ السجل الورقي: تم تحديث '+rep.applied.length+' درجات'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':''),()=>{})}catch(e){}
+try{localStorage.setItem('paper-fix-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
 })();
