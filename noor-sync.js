@@ -1,4 +1,4 @@
-const NSV='28';
+const NSV='29';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -317,4 +317,28 @@ const o=document.createElement('div');o.className='lesson';o.id='les';
 o.innerHTML=`<div class="lhead"><div><div class="lh-n">⚡ ${esc(c.name)}</div><div class="muted">${dateAr()} · الغياب والنقاط في شاشة واحدة</div></div><div class="lh-b"><button class="ok" onclick="allPresent2()">✓ الكل حاضر</button><button class="bad" onclick="closeLesson()">✕ إنهاء</button></div></div><div id="l2cnt" class="muted" style="padding:8px 2px;font-size:17px;font-weight:800"></div><div style="padding-bottom:40px">${az(c).map(s=>les2Row(c,s,d)).join('')}</div>`;
 document.body.appendChild(o);les2Cnt(c,d)};
 const _lsn=window.lesson;window.lesson=function(){_lsn.apply(this,arguments);try{const b=document.querySelector('#les .lh-b');if(b&&!document.getElementById('l2btn')){const nb=document.createElement('button');nb.id='l2btn';nb.className='ok';nb.textContent='⚡ الشاشة المبسطة';nb.onclick=()=>lesson2();b.prepend(nb)}}catch(e){}};
+}catch(e){}
+
+/* v29: Student of the Week - top-3 weekly ribbon in the statistics page + printable mini certificate */
+try{
+const wkEx=n=>/منتصر/.test(String(n||'').replace(/[ً-ْـ]/g,''));
+window.wkTop=function(c){const since=Date.now()-7*864e5;const pts={};(S.plog||[]).forEach(e=>{if(e.cid===c.id&&!e.z&&e.ts>=since)pts[e.sid]=(pts[e.sid]||0)+(+e.v||0)});return c.students.filter(s=>!wkEx(s.name)&&(+pts[s.id]||0)>0).map(s=>({s,p:pts[s.id]})).sort((a,b)=>b.p-a.p).slice(0,3)};
+window.wkStrip=function(){try{const c=C();if(!c)return '';const t=wkTop(c);if(!t.length)return '';const M=['🥇','🥈','🥉'];return `<div class="card" style="border:3px solid #f2c200"><h2>🌟 نجوم الأسبوع (آخر 7 أيام)</h2>${t.map((o,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #2a3a5a"><span style="font-size:26px">${M[i]}</span><b style="flex:1;font-size:18px">${esc(o.s.name)}</b><span style="color:#ffd43b;font-weight:900;font-size:18px">${o.p} نقطة</span><button class="sec sm" onclick="wkCert(${i})">🏅 شهادة</button></div>`).join('')}</div>`}catch(e){return ''}};
+window.wkCert=function(i){try{const c=C();const t=wkTop(c);if(!t.length)return;const o=t[i||0]||t[0];const s=o.s;
+const cv=document.createElement('canvas');cv.width=1080;cv.height=760;const g=cv.getContext('2d');g.direction='rtl';g.textAlign='center';
+g.fillStyle='#0d1b2e';g.fillRect(0,0,1080,760);g.strokeStyle='#ffd43b';g.lineWidth=10;g.strokeRect(24,24,1032,712);g.lineWidth=3;g.strokeRect(44,44,992,672);
+g.fillStyle='#ffd43b';g.font='bold 64px Tahoma,Arial';g.fillText('🌟 نجم الأسبوع 🌟',540,150);
+g.fillStyle='#9fb4d8';g.font='30px Tahoma,Arial';g.fillText('يُمنح لتميزه ونقاطه خلال آخر 7 أيام',540,205);
+g.fillStyle='#ffffff';g.font='bold 58px Tahoma,Arial';g.fillText(s.name,540,320);
+g.fillStyle='#ffe58a';g.font='34px Tahoma,Arial';g.fillText('فصل '+c.name+' · '+o.p+' نقطة هذا الأسبوع',540,385);
+g.fillStyle='#9fb4d8';g.font='28px Tahoma,Arial';g.fillText(dateAr(),540,450);
+g.strokeStyle='#ffd43b';g.lineWidth=2;g.beginPath();g.moveTo(340,600);g.lineTo(740,600);g.stroke();g.fillStyle='#ffd43b';g.font='bold 32px Arial';g.fillText('Mr.Mahmoud Fouad',540,645);
+const url=cv.toDataURL('image/png');const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:10001;background:#050b16;overflow:auto;padding:12px;text-align:center';
+ov.innerHTML=`<div class="row" style="justify-content:center"><button class="bad" id="wcx">✕ إغلاق</button><a class="btn" download="نجم-الأسبوع.png" href="${url}" style="background:#1b7a4a;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none">⬇ حفظ الصورة</a><button id="wcsh">📤 مشاركة</button><button class="sec" id="wcpr">🖨 PDF / طباعة</button></div><img src="${url}" style="max-width:100%;margin-top:10px;border-radius:10px">`;document.body.appendChild(ov);
+ov.querySelector('#wcx').onclick=()=>ov.remove();
+ov.querySelector('#wcpr').onclick=()=>{ov.remove();prnOpen('<div style="text-align:center"><img src="'+url+'" style="max-width:100%"></div>')};
+ov.querySelector('#wcsh').onclick=async()=>{try{const b=await (await fetch(url)).blob();const f=new File([b],'نجم-الأسبوع.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'نجم الأسبوع'});else toast('احفظ الصورة ثم شاركها')}catch(e){}}}catch(e){toast('تعذر إنشاء الشهادة')}};
+try{const st=document.createElement('style');st.textContent='html,body{background:#0f1b2d!important}html{scrollbar-color:#22324f #0f1b2d}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0f1b2d}::-webkit-scrollbar-thumb{background:#22324f;border-radius:6px}';document.head.appendChild(st)}catch(e){}
+const _st=VIEWS.stats;VIEWS.stats=function(){return wkStrip()+_st.apply(this,arguments)};
+setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='stats')render()}catch(e){}},96)
 }catch(e){}
