@@ -1,4 +1,4 @@
-const NSV='34';
+const NSV='35';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -175,6 +175,31 @@ else{rep.cls=cls.name;
   try{banner('✅ Grm/Voc (5.2): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
  }}
 try{localStorage.setItem('gv-fix-52-report',JSON.stringify(rep))}catch(e){}
+}}catch(e){}
+
+
+/* v35 one-time: Reading redo raise for class 5.3 (roster #22), keep the higher mark. User instruction 2026-12-06. Only the Reading column in 5.3 is touched. */
+try{if(!localStorage.getItem('rd-fix-2026-12-53')){
+const R=[['فراس أحمد عبدالله راشد الحاتمي',9]];
+const rep={t:Date.now(),applied:[],kept:[],missing:[],col:null,cls:null,err:null};
+const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)==='5.3');
+if(!cls)rep.err='no class 5.3';
+else{rep.cls=cls.name;
+ const cols=cls.cols||[];
+ const col=cols.find(k=>/read/i.test(String(k.name)));
+ if(!col)rep.err='no Reading column';
+ else{rep.col=String(col.name)+'/'+col.max;
+  const pick=(c,name)=>{const f=c.students.filter(x=>sameStu(x.name,name));if(f.length===1)return f[0];const ex=f.filter(x=>tk(x.name).join(' ')===tk(name).join(' '));return ex.length===1?ex[0]:null};
+  R.forEach(pair=>{const nm0=pair[0],v=pair[1];const s=pick(cls,nm0);
+   if(!s){rep.missing.push(nm0);return}
+   s.g=s.g||{};const old=parseFloat(s.g[col.id]);
+   if(!isNaN(old)&&old>=v){rep.kept.push([nm0,old]);return}
+   s.g[col.id]=v;rep.applied.push([nm0,isNaN(old)?null:old,v])});
+  try{localStorage.setItem('rd-fix-2026-12-53','1')}catch(e){}
+  try{save()}catch(e){}
+  try{banner('✅ Reading (5.3): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
+ }}
+try{localStorage.setItem('rd-fix-53-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
 })();
