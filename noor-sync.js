@@ -9,7 +9,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='13';
+const NSV='14';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -91,12 +91,13 @@ try{dedupe(tgt,used)}catch(e){DUPR.push('خطأ دمج: '+(e&&e.message||e))}
 matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
 try{const mx=Math.max(0,...D.classes.flatMap(c=>c.students.map(x=>Math.round(x.pts))));const nmA=Math.ceil(mx/1000)*1000||100;S.wt=Object.assign({},S.wt||{});if(!(+S.wt.nm>100)||S.wtNmAuto===S.wt.nm){S.wt.nm=nmA;S.wtNmAuto=nmA}}catch(e){}if(S.wtSet!=='80-10-10'){S.wt.g=80;S.wt.p=10;S.wt.n=10;S.wtSet='80-10-10'}try{cleanup()}catch(e){}persist();S.noorT=D.read;S.noorV=13;S.noorRep='رسمي: '+S.classes.reduce((a,c)=>a+c.students.filter(hasG).length,0)+' طالب · مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
 async function askKey(){let v='';try{v=await navigator.clipboard.readText()}catch(e){}if(!setKey(v)){v=prompt('الصق مفتاح نور أو الرابط كاملا');if(!v||!setKey(v)){if(v)alert('مفتاح غير صحيح');return}}run()}
-let busy=false;
+let busy=false,RT=0;const RD=[3000,8000,20000,45000,90000,180000];
+function retry(e){const d=RD[Math.min(RT,RD.length-1)];RT++;const cached=S.noorT&&Object.keys(NMAP).length>0;if(cached){banner('✅ نقاط نور '+S.noorT+' (محفوظة على الجهاز)'+(RT>3?' · إعادة المحاولة تلقائيا':''),()=>{busy=false;RT=0;run()})}else banner('⏳ جاري تحميل نقاط نور… (محاولة '+RT+')',()=>{busy=false;RT=0;run()});setTimeout(()=>{busy=false;run()},d)}
 async function run(){if(busy)return;busy=true;try{try{cleanup()}catch(e){}const d=localStorage.getItem(LK);if(!d){banner('🔑 مفتاح نور غير موجود على هذا الجهاز: اضغط هنا للصق المفتاح',askKey);return}
-const r=await fetch('noor.enc?v='+Date.now(),{cache:'no-store'});if(!r.ok){banner('تعذر تحميل ملف نور ('+r.status+'): اضغط للمحاولة',()=>{busy=false;run()});return}
+const r=await fetch('noor.enc?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);RT=0;
 const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===13&&Object.keys(NMAP).length>0){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
 let D;try{D=await dec(d,blob)}catch(e){banner('المفتاح غير صحيح لهذا الملف: اضغط للصق مفتاح جديد',()=>{try{localStorage.removeItem(LK)}catch(e){}busy=false;run()});return}
-const x=apply(D);banner('✅ نقاط نور '+D.read+': تمت مطابقة '+x.matched+' من '+x.total+(x.added?' (+'+x.added+' جدد)':''),()=>{busy=false;S.noorT='';run()})}catch(e){banner('تعذر تحميل نقاط نور: '+(e&&e.message||e)+' (اضغط للمحاولة)',()=>{busy=false;run()})}finally{busy=false}}
+const x=apply(D);banner('✅ نقاط نور '+D.read+': تمت مطابقة '+x.matched+' من '+x.total+(x.added?' (+'+x.added+' جدد)':''),()=>{busy=false;S.noorT='';run()})}catch(e){retry(e)}finally{busy=false}}
 const go=()=>{setTimeout(run,300);setTimeout(run,5000);setTimeout(run,15000)};if(document.readyState==='complete')go();else addEventListener('load',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
 })();
 try{const chk=()=>fetch('noor-sync.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const NSV='(\w+)'/);if(m&&m[1]!==NSV){(window.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).then(()=>location.reload())}}).catch(()=>{});setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}catch(e){}
@@ -172,3 +173,7 @@ TM.push(setTimeout(()=>{if(alive&&!done)showName(true)},150+25000));
 try{const _st=VIEWS.students;VIEWS.students=function(){const cs=S.classes||[];let bar='';
 if(cs.length>1){const lab=(c,i)=>cs.length===3?'5.'+(i+1):c.name;bar=`<div class="card" style="padding:8px"><div class="ptabs" style="display:flex;gap:6px;flex-wrap:wrap">${cs.map((c,i)=>`<button class="${c.id===cur?'on':''}" style="flex:1;min-width:90px" onclick="cur='${c.id}';render()">${esc(lab(c,i))} (${c.students.length})</button>`).join('')}</div></div>`}
 return bar+_st()}}catch(e){}
+
+/* v14: class tabs on every class-dependent page */
+try{const cbar=()=>{const cs=S.classes||[];if(cs.length<2)return '';const lab=(c,i)=>cs.length===3?'5.'+(i+1):c.name;return `<div class="card" style="padding:8px"><div class="ptabs" style="display:flex;gap:6px;flex-wrap:wrap">${cs.map((c,i)=>`<button class="${c.id===cur?'on':''}" style="flex:1;min-width:90px" onclick="cur='${c.id}';render()">${esc(lab(c,i))} (${c.students.length})</button>`).join('')}</div></div>`};
+['snotes','att','grades','gstat','pts','skl','rep'].forEach(k=>{const f=VIEWS[k];if(typeof f==='function')VIEWS[k]=function(){const h=f.apply(this,arguments);return h?cbar()+h:h}})}catch(e){}
