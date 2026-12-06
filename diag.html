@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تشخيص</title></head>
+<body style="margin:0;padding:14px;background:#0e1a2e;color:#fff;font:16px/1.7 system-ui,sans-serif"><h2>تشخيص Classy + نور</h2><pre id="o" style="white-space:pre-wrap;direction:ltr;text-align:left;font-size:15px"></pre>
+<script>
+(async function(){const o=document.getElementById('o');const L=[];const P=()=>o.textContent=L.join('\n');
+try{L.push('screen '+screen.width+'x'+screen.height+' inner '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio);
+L.push('key stored: '+(localStorage.getItem('noor-key-d')?'YES':'NO'));
+let S=null;try{S=JSON.parse(localStorage.getItem('teacher-book-v1')||'null')}catch(e){L.push('state parse error')}
+L.push('state: '+(S?'found':'MISSING'));
+if(S){L.push('noorV='+S.noorV+' noorT='+S.noorT);L.push('rep='+(S.noorRep||''));L.push('wt='+JSON.stringify(S.wt)+' wtSet='+S.wtSet);
+(S.classes||[]).forEach(c=>{const st=c.students||[];L.push((c.name||c.id)+': n='+st.length+' withNoor='+st.filter(s=>s.noor!=null&&s.noor!=='').length+' withNb='+st.filter(s=>'nb' in s).length+' sumPts='+Math.round(st.reduce((a,s)=>a+(+s.pts||0),0))+' cols='+(c.cols||[]).length)});
+const sdl=(S.classes||[]).flatMap(c=>c.students||[]).find(s=>/حمد شهاب/.test(s.name||''));if(sdl)L.push('sample حمد شهاب: pts='+sdl.pts+' noor='+sdl.noor+' nb='+sdl.nb)}
+try{const rs=await navigator.serviceWorker.getRegistrations();L.push('service workers: '+rs.length)}catch(e){L.push('sw n/a')}
+try{L.push('caches: '+(await caches.keys()).join(','))}catch(e){}
+const a=await (await fetch('noor-sync.js?d='+Date.now(),{cache:'no-store'})).text();L.push('server noor-sync NSV='+((a.match(/const NSV='(\w+)'/)||[])[1]));
+const ix=await (await fetch('index.html?d='+Date.now(),{cache:'no-store'})).text();L.push('index has loader tag: '+/noor-sync\.js/.test(ix));
+const b=await fetch('noor.enc?d='+Date.now(),{cache:'no-store'});L.push('noor.enc status '+b.status)}catch(e){L.push('ERR '+e)}P()})();
+</script></body></html>
