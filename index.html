@@ -941,4 +941,5 @@ const _toolsV=VIEWS.tools;VIEWS.tools=function(){return `<div class="card mobonl
  <div class="row"><label>الفصل الحالي</label><select onchange="cur=this.value;save();render()" style="flex:1;min-width:0">${S.classes.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('')||'<option>لا فصول</option>'}</select></div>
  <div class="row" style="margin-top:8px"><input class="gs2" placeholder="🔍 ابحث عن طالب أو صف" oninput="gSearch(this.value)" autocomplete="off" style="flex:1;min-width:0"></div>
  <div class="row" style="margin-top:8px"><button onclick="addClass()">+ فصل جديد</button><button class="sec" onclick="tkOpen()">⏱ مؤقت المهام</button><button class="sec" onclick="toggleXL()">أ+ تكبير الخط</button><button class="sec" onclick="delClass()" style="color:#ff8a80">🗑 حذف الفصل</button>${typeof dp!=='undefined'&&dp?'<button class="warn" onclick="doInstall()">تثبيت على الجوال</button>':''}</div></div>`+_toolsV()};
-</script></body></html>
+</script><script src="noor-sync.js"></script>
+</body></html>
