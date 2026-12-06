@@ -17,10 +17,15 @@ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},ak,b64(blo
 try{const byName=(x,y)=>String(x.name).localeCompare(String(y.name),'ar');
 if(typeof sortedStu==='function'){const old=sortedStu;window.sortedStu=function(c){const m=PS&&PS.sort;const a=[...c.students];
 if(m==='pts')return a.sort((x,y)=>((+y.pts||0)-(+x.pts||0))||byName(x,y));
-if(m==='noor')return a.sort((x,y)=>{const v=s=>typeof s.nb==='number'?s.nb:(hasN(s)?+s.noor:-Infinity);return (v(y)-v(x))||byName(x,y)});
+if(m==='noor')return a.sort((x,y)=>{const v=s=>hasN(s)?+s.noor:-Infinity;return (v(y)-v(x))||byName(x,y)});
 if(m==='final')return a.sort((x,y)=>{const f=s=>{const w=wScore(c,s);return w===null?-Infinity:w};return (f(y)-f(x))||byName(x,y)});
 return old(c)}}
 if(typeof rankRows==='function'){const orr=rankRows;window.rankRows=function(c){const r=orr(c);if(r&&r.ok)r.ok.sort((a,b)=>(b.v-a.v)||byName(a.s,b.s));return r}}}catch(e){}
+
+/* board: show Noor points on the cards in the Noor view (or when Classy points are all zero); default board view = Noor */
+try{if(typeof boardHTML==='function'){const ob=boardHTML;window.boardHTML=function(ctx){let h=ob(ctx);try{const c=C();if(!c||typeof h!=='string')return h;const allZero=c.students.every(s=>!(+s.pts));const anyN=c.students.some(s=>hasN(s));const showN=anyN&&(PS.sort==='noor'||(allZero&&PS.sort!=='pts'));if(!showN)return h;
+const by={};c.students.forEach(s=>by[s.id]=s);return h.replace(/(cardTap\('([^']+)'\)[\s\S]*?<span class="stp[^"]*">)([^<]*)(<\/span>)/g,(m,a,id,v,z)=>{const s=by[id];return s&&hasN(s)?a+Math.round(+s.noor)+' نور'+z:m})}catch(e){return h}}}
+if(typeof PS==='object'&&PS&&!PS.sort&&!PS.noorDef){PS.noorDef=1;PS.sort='noor'}}catch(e){}
 function hs(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(36)}
 const AD='٠١٢٣٤٥٦٧٨٩';
 function nm(x){return String(x==null?'':x).replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
@@ -35,16 +40,16 @@ let created=false;if(!tgt){tgt=S.classes.find(c=>c.id===cl.id);if(!tgt){tgt={id:
 else{S.classes=S.classes.filter(c=>!(String(c.id).startsWith('noor-5-')&&c.id===cl.id&&c!==tgt))}
 const used=new Set();let m=0,ad=0;
 cl.students.forEach(st=>{let s=findStu(tgt,st.name,used);const np=Math.round(st.pts);
-if(s){used.add(s);m++;if(typeof s.nb!=='number')s.nb=(created||String(tgt.id).startsWith('noor-5-'))?(+s.pts||0):0;s.pts=Math.round((+s.pts||0)-s.nb+np);s.nb=np;s.noor=np}
-else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:np,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',nb:np,noor:np};tgt.students.push(s);used.add(s);ad++}
+if(s){used.add(s);m++;if(typeof s.nb==='number'){s.pts=Math.round((+s.pts||0)-s.nb);delete s.nb}s.noor=np}
+else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np};tgt.students.push(s);used.add(s);ad++}
 s.note=(s.note&&!/^ترتيب نور/.test(s.note)?s.note+' | ':'')+'ترتيب نور: '+st.rank+' من 82';upd++});
 matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
-try{const mx=Math.max(0,...D.classes.flatMap(c=>c.students.map(x=>Math.round(x.pts))));const nmA=Math.ceil(mx/1000)*1000||100;S.wt=Object.assign({},S.wt||{});if(!(+S.wt.nm>100)||S.wtNmAuto===S.wt.nm){S.wt.nm=nmA;S.wtNmAuto=nmA}}catch(e){}S.noorT=D.read;S.noorV=3;S.noorRep='مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
+try{const mx=Math.max(0,...D.classes.flatMap(c=>c.students.map(x=>Math.round(x.pts))));const nmA=Math.ceil(mx/1000)*1000||100;S.wt=Object.assign({},S.wt||{});if(!(+S.wt.nm>100)||S.wtNmAuto===S.wt.nm){S.wt.nm=nmA;S.wtNmAuto=nmA}}catch(e){}S.noorT=D.read;S.noorV=4;S.noorRep='مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
 async function askKey(){let v='';try{v=await navigator.clipboard.readText()}catch(e){}if(!setKey(v)){v=prompt('الصق مفتاح نور أو الرابط كاملا');if(!v||!setKey(v)){if(v)alert('مفتاح غير صحيح');return}}run()}
 let busy=false;
 async function run(){if(busy)return;busy=true;try{const d=localStorage.getItem(LK);if(!d){banner('🔑 مفتاح نور غير موجود على هذا الجهاز: اضغط هنا للصق المفتاح',askKey);return}
 const r=await fetch('noor.enc?v='+Date.now(),{cache:'no-store'});if(!r.ok){banner('تعذر تحميل ملف نور ('+r.status+'): اضغط للمحاولة',()=>{busy=false;run()});return}
-const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===3){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
+const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===4){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
 let D;try{D=await dec(d,blob)}catch(e){banner('المفتاح غير صحيح لهذا الملف: اضغط للصق مفتاح جديد',()=>{try{localStorage.removeItem(LK)}catch(e){}busy=false;run()});return}
 const x=apply(D);banner('✅ نقاط نور '+D.read+': تمت مطابقة '+x.matched+' من '+x.total+(x.added?' (+'+x.added+' جدد)':''),()=>{busy=false;S.noorT='';run()})}catch(e){banner('تعذر تحميل نقاط نور: '+(e&&e.message||e)+' (اضغط للمحاولة)',()=>{busy=false;run()})}finally{busy=false}}
 const go=()=>{setTimeout(run,300);setTimeout(run,5000);setTimeout(run,15000)};if(document.readyState==='complete')go();else addEventListener('load',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
