@@ -26,7 +26,7 @@ window.ptsPct=function(c,s){const mp=Math.max(20,...c.students.map(x=>+x.pts||0)
 window.wParts=function(c,s){const w=WT();const anyG=c.students.some(hasG),anyP=c.students.some(x=>(+x.pts||0)!==0),anyN=c.students.some(hasN);const P=[];
 if(anyG)P.push({k:'g',w:+w.g,v:hasG(s)?Math.min(100,pctOf(c,s)):0});if(anyN)P.push({k:'n',w:+w.n,v:hasN(s)?noorPct(s):0});if(anyP)P.push({k:'p',w:+w.p,v:ptsPct(c,s)});return P};
 window.wScore=function(c,s){try{const P=wParts(c,s);const d=P.reduce((a,x)=>a+x.w,0);return d>0?P.reduce((a,x)=>a+x.w*x.v,0)/d:null}catch(e){return null}};
-if(window.VIEWS&&VIEWS.rank){const ov=VIEWS.rank;VIEWS.rank=function(){return String(ov.apply(this,arguments)).replace('إذا ناقص مصدر لطالب يُحسب من المصادر المتوفرة له فقط.','متوسط موزون: كل مصدر يتحول إلى نسبة من 100 (الرسمي من الدرجة الكاملة، نور من أعلى نور، نقاط كلاسي من أعلى طالب في الفصل)، والمصدر الناقص لطالب يُحسب صفرا.')}}}catch(e){}
+if(window.VIEWS&&VIEWS.rank){const ov=VIEWS.rank;VIEWS.rank=function(){return String(ov.apply(this,arguments)).replace('إذا ناقص مصدر لطالب يُحسب من المصادر المتوفرة له فقط.','متوسط موزون: كل مصدر يتحول إلى نسبة من 100 (الرسمي من الدرجة الكاملة، نور من أعلى نور، نقاط Classy من أعلى طالب في الفصل)، والمصدر الناقص لطالب يُحسب صفرا.')}}}catch(e){}
 try{if(typeof render==='function'){const _r=render;window.render=function(){inject();return _r.apply(this,arguments)};inject()}}catch(e){}
 if(typeof sortedStu==='function'){const old=sortedStu;window.sortedStu=function(c){const m=PS&&PS.sort;const a=[...c.students];
 if(m==='pts')return a.sort((x,y)=>((+y.pts||0)-(+x.pts||0))||byName(x,y));
@@ -146,11 +146,11 @@ function loop(){if(!alive)return;g2.clearRect(0,0,cv.width,cv.height);const now=
 for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.a+=p.va;if(p.y>cv.height+20){P.splice(i,1);continue}g2.save();g2.translate(p.x,p.y);g2.rotate(p.a);g2.fillStyle=p.c;g2.fillRect(-p.r,-p.r/2,p.r*2,p.r);g2.restore()}
 raf=requestAnimationFrame(loop)}
 function rewards(ov,x,k){const key=x.c.id+'|'+k;S.botmNoor=S.botmNoor||{};const ids=x.w.map(r=>r.s.id);let fresh=false;
-if(!S.botmNoor[key]){const ts=Date.now();S.plog=S.plog||[];ids.forEach(id=>{if(window.__nb.add(id,key,30)){fresh=true;S.plog.push({id:uid(),sid:id,cid:x.c.id,crit:'مكافأة طالب الشهر: +30 نقطة نور (في كلاسي فقط)',v:0,i:'🏆',ts:ts,b:1,nb:30})}});S.botmNoor[key]=ids;S.botmAw=S.botmAw||{};if(!S.botmAw[key])S.botmAw[key]=ids;save();render()}
+if(!S.botmNoor[key]){const ts=Date.now();S.plog=S.plog||[];ids.forEach(id=>{if(window.__nb.add(id,key,30)){fresh=true;S.plog.push({id:uid(),sid:id,cid:x.c.id,crit:'مكافأة طالب الشهر: +30 نقطة نور (في Classy فقط)',v:0,i:'🏆',ts:ts,b:1,nb:30})}});S.botmNoor[key]=ids;S.botmAw=S.botmAw||{};if(!S.botmAw[key])S.botmAw[key]=ids;save();render()}
 const st=document.createElement('div');st.id='bmrw';st.style.cssText='margin-top:16px;display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:380px;margin-left:auto;margin-right:auto;text-align:center';
 const nm0=x.w[0].s;const idl=ids.join(',');
 function draw(){const given=!!S.botmNoor[key];st.innerHTML=`<div style="font-size:20px;font-weight:800">🎁 مكافآت طالب الشهر</div>
-<div class="card" style="border:2px solid #ffd43b;margin:0"><div style="font-size:24px">⭐ +30 نقطة نور</div><div class="muted" style="margin:4px 0">${given?(fresh?'أُضيفت الآن':'تمت إضافتها سابقا (لا تتكرر)'):'تم التراجع عنها'} · في كلاسي فقط، لا تُرسل إلى منصة نور</div>${given?'<button class="warn sm" id="bmundo">↩ تراجع</button>':'<button class="ok sm" id="bmredo">إضافة +30 مرة أخرى</button>'}</div>
+<div class="card" style="border:2px solid #ffd43b;margin:0"><div style="font-size:24px">⭐ +30 نقطة نور</div><div class="muted" style="margin:4px 0">${given?(fresh?'أُضيفت الآن':'تمت إضافتها سابقا (لا تتكرر)'):'تم التراجع عنها'} · في Classy فقط، لا تُرسل إلى منصة نور</div>${given?'<button class="warn sm" id="bmundo">↩ تراجع</button>':'<button class="ok sm" id="bmredo">إضافة +30 مرة أخرى</button>'}</div>
 <div class="card" style="border:2px solid #ffd43b;margin:0"><div style="font-size:24px">🎟 كوبون «أنا مجيد»</div><div class="row" style="justify-content:center;margin-top:6px"><button id="bmcp">🖼 عرض / حفظ / مشاركة</button></div></div>
 <div class="card" style="border:2px solid #ffd43b;margin:0"><div style="font-size:24px">📜 شهادة تقدير</div><div class="row" style="justify-content:center;margin-top:6px"><button id="bmce">👁 عرض</button><button class="sec" id="bmcp2">🖨 PDF / طباعة</button></div></div>`;
 const q=i=>st.querySelector(i);
@@ -159,7 +159,7 @@ if(q('#bmredo'))q('#bmredo').onclick=()=>{rewards2()};
 q('#bmcp').onclick=()=>botmCoupon(x.c.id,ids,k);
 q('#bmce').onclick=()=>{ov.style.zIndex=9000;celStyle();celClose();const o=document.createElement('div');o.id='celov';document.body.appendChild(o);botmCert(x.c.id,idl)};
 q('#bmcp2').onclick=()=>{const D=certData(x.c.id,ids[0]);if(D)prnOpen(certHTML(D,nm0,true))}}
-function rewards2(){const ts=Date.now();S.plog=S.plog||[];ids.forEach(id=>{if(window.__nb.add(id,key,30)){fresh=true;S.plog.push({id:uid(),sid:id,cid:x.c.id,crit:'مكافأة طالب الشهر: +30 نقطة نور (في كلاسي فقط)',v:0,i:'🏆',ts:ts,b:1,nb:30})}});S.botmNoor[key]=ids;S.botmAw=S.botmAw||{};S.botmAw[key]=ids;save();render();draw()}
+function rewards2(){const ts=Date.now();S.plog=S.plog||[];ids.forEach(id=>{if(window.__nb.add(id,key,30)){fresh=true;S.plog.push({id:uid(),sid:id,cid:x.c.id,crit:'مكافأة طالب الشهر: +30 نقطة نور (في Classy فقط)',v:0,i:'🏆',ts:ts,b:1,nb:30})}});S.botmNoor[key]=ids;S.botmAw=S.botmAw||{};S.botmAw[key]=ids;save();render();draw()}
 draw();ov.querySelector('#bmbt').after(st)}
 function showName(sound){done=true;const n=ov.querySelector('#bmn');n.style.cssText='font-size:'+(names.length>28?'34px':'44px')+';font-weight:900;line-height:1.3;color:#ffd43b;text-shadow:0 0 30px #ff9500;animation:bmname .7s ease-out';n.textContent=names;ov.querySelector('#bmt').textContent='🎉 طالب الشهر · '+x.c.name+' 🎉';ov.querySelector('#bmsub').textContent=mLabel(k)+' · '+f1(x.w[0].sc);
 ov.querySelector('#bmbt').innerHTML=x.w.map(r=>'<button class="sec" onclick="botmImg(\''+r.c.id+'\',\''+r.s.id+'\')">📸 بطاقة</button>').join('');
@@ -209,3 +209,5 @@ o.innerHTML=`<div class="row" style="justify-content:center"><button class="bad"
 o.querySelector('#cpx').onclick=()=>o.remove();
 o.querySelector('#cppr').onclick=()=>{o.remove();prnOpen('<div style="text-align:center"><img src="'+url+'" style="max-width:100%"></div>')};
 o.querySelector('#cpsh').onclick=async()=>{try{const b=await (await fetch(url)).blob();const f=new File([b],'ana-majeed.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'كوبون أنا مجيد'});else toast('احفظ الصورة ثم شاركها')}catch(e){}}}catch(e){toast('تعذر إنشاء الكوبون')}};
+
+try{const st=document.createElement('style');st.textContent='#celov{display:flex!important;flex-direction:column;overflow-y:auto}#celov .cert,#celov .certl{margin:auto!important;width:100%;max-width:640px}#celov .cert .nm,#celov .certl .nm{font-size:min(11vw,50px)!important;line-height:1.2!important;font-weight:900!important}';document.head.appendChild(st)}catch(e){}
