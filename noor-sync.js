@@ -1,4 +1,4 @@
-const NSV='38';
+const NSV='39';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -317,6 +317,12 @@ if(typeof csvOut==='function'){const _f=csvOut;window.csvOut=withFlt(_f)}
 if(typeof ovHTML==='function'){const _f=ovHTML;window.ovHTML=withFlt(_f)}
 if(typeof VIEWS!=='undefined'&&VIEWS&&typeof VIEWS.msg==='function'){const _f=VIEWS.msg;VIEWS.msg=withFlt(_f)}
 }catch(e){}
+/* v39: dark print for the manual appreciation certificate and the Student-of-the-Month print (standing no-white rule, 2026-12-06). */
+try{
+if(typeof certOpen==='function'){window.certOpen=function(){const c=C(),s=c.students.find(x=>x.id===RS.sid);if(!s)return;prnOpen(`<div style="border:10px double #b8860b;border-radius:18px;padding:40px 24px;text-align:center;min-height:520px;background:#0d1b2e;color:#e8eefc;print-color-adjust:exact;-webkit-print-color-adjust:exact"><div style="font-size:54px">🏅</div><h1 style="color:#ffd43b;font-size:44px;margin:6px 0">شهادة تقدير</h1><p style="font-size:22px">تُمنح هذه الشهادة للطالب/ة</p><h2 style="font-size:46px;margin:10px 0;color:#ffffff">${esc(s.name)}</h2><p style="font-size:22px">من الصف ${esc(c.name)}</p><p style="font-size:24px;line-height:2">تقديرًا لجهده وتميزه ومشاركته الإيجابية في الحصة<br>نتمنى له دوام التوفيق والنجاح</p><div style="display:flex;justify-content:space-around;margin-top:50px;font-size:20px"><div>المعلم<br><b>${esc(S.teacher||'')}</b></div><div>التاريخ<br><b>${dateAr()}</b></div></div><p style="margin-top:30px;color:#ffd43b;font-weight:700">Classy · Where lessons come alive</p></div>`)}}
+if(typeof certHTML==='function'){const _ch=certHTML;window.certHTML=function(D,s,light){let h=_ch(D,s,light);if(light){h=h.split('background:#fff!important;color:#14202e!important').join('background:#0e1b36!important;color:#ffffff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact').split('#8a6508').join('#ffd43b').split('color:#14202e').join('color:#e8eef9')}return h}}
+}catch(e){}
+
 try{const chk=()=>fetch('noor-sync.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const NSV='(\w+)'/);if(m&&m[1]!==NSV){(window.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).then(()=>location.reload())}}).catch(()=>{});setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}catch(e){}
 /* v13: ranking opens on 5/1 with a class dropdown; Student of the Month lives in the class menu with names hidden until revealed */
 try{
