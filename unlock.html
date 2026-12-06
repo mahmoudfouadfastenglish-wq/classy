@@ -4,9 +4,10 @@
 (async function(){const m=document.getElementById('m');
 try{const k=(location.hash.match(/nk=([A-Za-z0-9_-]{43})/)||[])[1];if(!k){m.textContent='الرابط ناقص. افتح الرابط كاملا من الرسالة.';return}
 localStorage.setItem('noor-key-d',k);
-const T=p=>Promise.race([p,new Promise(r=>setTimeout(r,1500))]);
+const T=(p,n)=>Promise.race([p,new Promise(r=>setTimeout(r,n||1500))]);
 try{if(navigator.serviceWorker)await T(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}
 try{if(window.caches)await T(caches.keys().then(ks=>Promise.all(ks.map(x=>caches.delete(x)))))}catch(e){}
+try{const ts=Date.now();await T(Promise.all(['./index.html','./noor-sync.js','./noor.enc','./sw.js'].map(u=>fetch(u+'?bust='+ts,{cache:'reload'}).catch(()=>0))))}catch(e){}
 m.textContent='✅ تم ربط نور على هذا الجهاز. جاري فتح كلاسي...';
-setTimeout(()=>location.replace('./index.html?u='+Date.now()),900)}catch(e){m.textContent='تعذر الحفظ: '+(e&&e.message||e)}})();
+setTimeout(()=>location.replace('./index.html?v=7&t='+Date.now()),900)}catch(e){m.textContent='تعذر الحفظ: '+(e&&e.message||e)}})();
 </script></body></html>
