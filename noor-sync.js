@@ -15,11 +15,12 @@ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},ak,b64(blo
 
 /* sorting: chosen metric drives the order, highest first, ties by name */
 try{const byName=(x,y)=>String(x.name).localeCompare(String(y.name),'ar');
+try{const _lc=String.prototype.localeCompare;String.prototype.localeCompare=function(o,l,op){if(l==='ar'){return _lc.call(nm(this),nm(o),'ar',op)}return _lc.call(this,o,l,op)}}catch(e){}
 if(typeof sortedStu==='function'){const old=sortedStu;window.sortedStu=function(c){const m=PS&&PS.sort;const a=[...c.students];
 if(m==='pts')return a.sort((x,y)=>((+y.pts||0)-(+x.pts||0))||byName(x,y));
 if(m==='noor')return a.sort((x,y)=>{const v=s=>hasN(s)?+s.noor:-Infinity;return (v(y)-v(x))||byName(x,y)});
 if(m==='final')return a.sort((x,y)=>{const f=s=>{const w=wScore(c,s);return w===null?-Infinity:w};return (f(y)-f(x))||byName(x,y)});
-return old(c)}}
+return a.sort(byName)}}
 if(typeof rankRows==='function'){const orr=rankRows;window.rankRows=function(c){const r=orr(c);if(r&&r.ok)r.ok.sort((a,b)=>(b.v-a.v)||byName(a.s,b.s));return r}}}catch(e){}
 
 /* board: show Noor points on the cards in the Noor view (or when Classy points are all zero); default board view = Noor */
@@ -44,12 +45,12 @@ if(s){used.add(s);m++;if(typeof s.nb==='number'){s.pts=Math.round((+s.pts||0)-s.
 else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np};tgt.students.push(s);used.add(s);ad++}
 s.note=(s.note&&!/^ترتيب نور/.test(s.note)?s.note+' | ':'')+'ترتيب نور: '+st.rank+' من 82';upd++});
 matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
-try{const mx=Math.max(0,...D.classes.flatMap(c=>c.students.map(x=>Math.round(x.pts))));const nmA=Math.ceil(mx/1000)*1000||100;S.wt=Object.assign({},S.wt||{});if(!(+S.wt.nm>100)||S.wtNmAuto===S.wt.nm){S.wt.nm=nmA;S.wtNmAuto=nmA}}catch(e){}if(S.wtSet!=='80-10-10'){S.wt.g=80;S.wt.p=10;S.wt.n=10;S.wtSet='80-10-10'}S.noorT=D.read;S.noorV=5;S.noorRep='مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
+try{const mx=Math.max(0,...D.classes.flatMap(c=>c.students.map(x=>Math.round(x.pts))));const nmA=Math.ceil(mx/1000)*1000||100;S.wt=Object.assign({},S.wt||{});if(!(+S.wt.nm>100)||S.wtNmAuto===S.wt.nm){S.wt.nm=nmA;S.wtNmAuto=nmA}}catch(e){}if(S.wtSet!=='80-10-10'){S.wt.g=80;S.wt.p=10;S.wt.n=10;S.wtSet='80-10-10'}S.noorT=D.read;S.noorV=6;S.noorRep='مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
 async function askKey(){let v='';try{v=await navigator.clipboard.readText()}catch(e){}if(!setKey(v)){v=prompt('الصق مفتاح نور أو الرابط كاملا');if(!v||!setKey(v)){if(v)alert('مفتاح غير صحيح');return}}run()}
 let busy=false;
 async function run(){if(busy)return;busy=true;try{const d=localStorage.getItem(LK);if(!d){banner('🔑 مفتاح نور غير موجود على هذا الجهاز: اضغط هنا للصق المفتاح',askKey);return}
 const r=await fetch('noor.enc?v='+Date.now(),{cache:'no-store'});if(!r.ok){banner('تعذر تحميل ملف نور ('+r.status+'): اضغط للمحاولة',()=>{busy=false;run()});return}
-const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===5){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
+const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===6){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
 let D;try{D=await dec(d,blob)}catch(e){banner('المفتاح غير صحيح لهذا الملف: اضغط للصق مفتاح جديد',()=>{try{localStorage.removeItem(LK)}catch(e){}busy=false;run()});return}
 const x=apply(D);banner('✅ نقاط نور '+D.read+': تمت مطابقة '+x.matched+' من '+x.total+(x.added?' (+'+x.added+' جدد)':''),()=>{busy=false;S.noorT='';run()})}catch(e){banner('تعذر تحميل نقاط نور: '+(e&&e.message||e)+' (اضغط للمحاولة)',()=>{busy=false;run()})}finally{busy=false}}
 const go=()=>{setTimeout(run,300);setTimeout(run,5000);setTimeout(run,15000)};if(document.readyState==='complete')go();else addEventListener('load',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
