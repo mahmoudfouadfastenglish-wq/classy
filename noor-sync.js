@@ -1,4 +1,4 @@
-const NSV='36';
+const NSV='37';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -246,6 +246,27 @@ try{localStorage.setItem('paper-fix-2026-12-06','1')}catch(e){}
 try{save()}catch(e){}
 try{banner('✅ السجل الورقي: تم تحديث '+rep.applied.length+' درجات'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':''),()=>{})}catch(e){}
 try{localStorage.setItem('paper-fix-report',JSON.stringify(rep))}catch(e){}
+}}catch(e){}
+
+/* v37 one-time: paper-gradebook correction, 5.3 Reading for Al-Hasan (paper is the basis; this is a deliberate lowering 10->9). User instruction 2026-12-06. Only that cell is touched. */
+try{if(!localStorage.getItem('paper-fix2-2026-12-06')){
+const R=[['5.3',['الحسن علي المقرشي'],/read/i,9]];
+const rep={t:Date.now(),applied:[],missing:[],err:null};
+R.forEach(r=>{
+ const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)===r[0]);
+ if(!cls){rep.missing.push('class '+r[0]);return}
+ const col=(cls.cols||[]).find(k=>r[2].test(String(k.name)));
+ if(!col){rep.missing.push(r[0]+' missing col');return}
+ let s=null;
+ for(const nm0 of r[1]){const f=cls.students.filter(x=>sameStu(x.name,nm0));if(f.length===1){s=f[0];break}const ex=f.filter(x=>tk(x.name).join(' ')===tk(nm0).join(' '));if(ex.length===1){s=ex[0];break}}
+ if(!s){rep.missing.push(r[1][0]);return}
+ s.g=s.g||{};const old=parseFloat(s.g[col.id]);
+ if(!isNaN(old)&&old===r[3]){rep.applied.push([r[1][0],old,r[3],String(col.name)]);return}
+ s.g[col.id]=r[3];rep.applied.push([r[1][0],isNaN(old)?null:old,r[3],String(col.name)])});
+try{localStorage.setItem('paper-fix2-2026-12-06','1')}catch(e){}
+try{save()}catch(e){}
+try{banner('✅ السجل الورقي: تم تصحيح درجة Reading (خامس 3)',()=>{})}catch(e){}
+try{localStorage.setItem('paper-fix2-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
 })();
