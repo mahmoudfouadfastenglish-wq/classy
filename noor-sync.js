@@ -1,4 +1,4 @@
-const NSV='33';
+const NSV='34';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -150,6 +150,31 @@ else{rep.cls=cls.name;
   try{banner('✅ Writing 2 (5.1): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
  }}
 try{localStorage.setItem('w2-fix-51-report',JSON.stringify(rep))}catch(e){}
+}}catch(e){}
+
+
+/* v34 one-time: Grammar/Vocabulary redo raise for class 5.2 (roster #21), keep the higher mark. User instruction 2026-12-06. Only the Grm/Voc column in 5.2 is touched. */
+try{if(!localStorage.getItem('gv-fix-2026-12-52')){
+const R=[['علي جمعه مصبح خليفه الحاتمي',5]];
+const rep={t:Date.now(),applied:[],kept:[],missing:[],col:null,cls:null,err:null};
+const cls=(S.classes||[]).find(c=>{if(String(c.id).startsWith('noor-5-'))return false;if(secOf(c)==='5.2')return true;return /خامس/.test(String(c.name||''))&&String(c.name).includes('2')});
+if(!cls)rep.err='no class 5.2';
+else{rep.cls=cls.name;
+ const cols=cls.cols||[];
+ const col=cols.find(k=>/voc/i.test(String(k.name)))||cols.find(k=>/gram/i.test(String(k.name)));
+ if(!col)rep.err='no Grm/Voc column';
+ else{rep.col=String(col.name)+'/'+col.max;
+  const pick=(c,name)=>{const f=c.students.filter(x=>sameStu(x.name,name));if(f.length===1)return f[0];const ex=f.filter(x=>tk(x.name).join(' ')===tk(name).join(' '));return ex.length===1?ex[0]:null};
+  R.forEach(pair=>{const nm0=pair[0],v=pair[1];const s=pick(cls,nm0);
+   if(!s){rep.missing.push(nm0);return}
+   s.g=s.g||{};const old=parseFloat(s.g[col.id]);
+   if(!isNaN(old)&&old>=v){rep.kept.push([nm0,old]);return}
+   s.g[col.id]=v;rep.applied.push([nm0,isNaN(old)?null:old,v])});
+  try{localStorage.setItem('gv-fix-2026-12-52','1')}catch(e){}
+  try{save()}catch(e){}
+  try{banner('✅ Grm/Voc (5.2): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
+ }}
+try{localStorage.setItem('gv-fix-52-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
 })();
