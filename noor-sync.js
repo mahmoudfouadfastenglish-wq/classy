@@ -9,7 +9,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='17';
+const NSV='18';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -27,7 +27,7 @@ window.wParts=function(c,s){const w=WT();const anyG=c.students.some(hasG),anyP=c
 if(anyG)P.push({k:'g',w:+w.g,v:hasG(s)?Math.min(100,pctOf(c,s)):0});if(anyN)P.push({k:'n',w:+w.n,v:hasN(s)?noorPct(s):0});if(anyP)P.push({k:'p',w:+w.p,v:ptsPct(c,s)});return P};
 window.wScore=function(c,s){try{const P=wParts(c,s);const d=P.reduce((a,x)=>a+x.w,0);return d>0?P.reduce((a,x)=>a+x.w*x.v,0)/d:null}catch(e){return null}};
 if(window.VIEWS&&VIEWS.rank){const ov=VIEWS.rank;VIEWS.rank=function(){return String(ov.apply(this,arguments)).replace('إذا ناقص مصدر لطالب يُحسب من المصادر المتوفرة له فقط.','متوسط موزون: كل مصدر يتحول إلى نسبة من 100 (الرسمي من الدرجة الكاملة، نور من أعلى نور، نقاط Classy من أعلى طالب في الفصل)، والمصدر الناقص لطالب يُحسب صفرا.')}}}catch(e){}
-try{if(typeof render==='function'){const _r=render;window.render=function(){inject();return _r.apply(this,arguments)};inject()}}catch(e){}
+try{if(typeof render==='function'){const _r=render;window.render=function(){inject();const _x=_r.apply(this,arguments);try{const m=document.getElementById('main');if(m)m.classList.toggle('nobar',!(tab==='stats'||tab==='gstat'))}catch(e){}return _x};inject()}}catch(e){}
 if(typeof sortedStu==='function'){const old=sortedStu;window.sortedStu=function(c){const m=PS&&PS.sort;const a=[...c.students];
 if(m==='pts')return a.sort((x,y)=>((+y.pts||0)-(+x.pts||0))||byName(x,y));
 if(m==='noor')return a.sort((x,y)=>{const v=s=>hasN(s)?+s.noor:-Infinity;return (v(y)-v(x))||byName(x,y)});
@@ -232,3 +232,7 @@ const a=h.indexOf('<div class="scroll"><table>');if(a<0)return h;let b=h.indexOf
 seg=seg.replace('<div class="scroll"><table>','<div class="scroll"><table class="gt">');
 let n=0;seg=seg.replace(/<th>([\s\S]*?)<\/th>/g,(m,c)=>{n++;if(n<=2)return m;const j=c.indexOf('<br>');if(j<0)return m;const nm0=c.slice(0,j);let rest=c.slice(j).replace(/ \(وزن /,'</small><small>وزن ').replace(/\)<\/small>/,'</small>');return '<th><span class="vh">'+nm0+'</span>'+rest+'</th>'});
 return h.slice(0,a)+seg+h.slice(b)}}catch(e){}
+
+/* v18: bar charts only in the statistics menus; ranking/home show plain compact lists */
+try{const st=document.createElement('style');st.textContent='#main.nobar .rk .b,#main.nobar .rkf .b{display:none!important}#main.nobar .rk{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #2a3a5a}#main.nobar .rk .n{flex:1;min-width:0;font-size:15px;width:auto!important}#main.nobar .rk .v{font-weight:800;color:#ffd43b;min-width:56px;text-align:left;width:auto!important;font-size:15px}#main.nobar .rkf .top{display:flex;justify-content:space-between}';document.head.appendChild(st);
+try{render()}catch(e){}}catch(e){}
