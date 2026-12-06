@@ -9,7 +9,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='26';
+const NSV='27';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -288,4 +288,17 @@ window.drawRep=function(){const c=C();const cv=$('#cv');if(!cv||!c||!c.students.
 window.parShare=async function(){try{drawRep();const cv=$('#cv');if(!cv)return;const u=cv.toDataURL('image/png');const b=await (await fetch(u)).blob();const f=new File([b],'report.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'تقرير ولي الأمر'})}else{const a=document.createElement('a');a.href=u;a.download='report.png';a.click();toast('حُفظت الصورة، أرفقها في واتساب')}}catch(e){toast('تعذر إنشاء الصورة')}};
 const _repStu=window.repStu;window.repStu=function(){let h=_repStu.apply(this,arguments);try{h=h.replace('<button onclick="drawRep();dlRep()">','<button class="ok" style="font-size:1.15em;font-weight:800" onclick="parShare()">📤 مشاركة التقرير لولي الأمر</button><button onclick="drawRep();dlRep()">')}catch(e){}return h};
 setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='rep')render()}catch(e){}},90)
+}catch(e){}
+
+/* v27: needs-attention early-warning strip on the home screen (3+ consecutive absences, grades under 50%, negative or sliding points) */
+try{
+window.attnList=function(){const out=[];(S.classes||[]).filter(c=>!c.demo).forEach(c=>{(c.students||[]).forEach(s=>{try{if(/منتصر/.test(String(s.name||'').replace(/[ً-ْـ]/g,'')))return;const r=[];const days=Object.keys(s.att||{}).sort();let run=0;for(let i=days.length-1;i>=0;i--){if(s.att[days[i]]==='a')run++;else break}
+if(run>=3)r.push('غياب '+run+' أيام متتالية');
+const mt=maxT(c);if(mt&&c.cols.some(k=>s.g[k.id]!==undefined&&s.g[k.id]!==''&&s.g[k.id]!==null)&&pctOf(c,s)<50)r.push('درجات أقل من 50%');
+if((+s.pts||0)<0)r.push('نقاط سالبة');else{try{const t=trendOf(s);if(t.k==='d')r.push('تراجع النقاط هذا الأسبوع')}catch(e){}}
+if(r.length)out.push({cid:c.id,cn:c.name,n:s.name,w:r.join(' · ')})}catch(e){}})});return out};
+window.attnGo=function(cid){try{cur=cid;S.cur=cid;RS.t='fol';go('rep')}catch(e){}};
+window.attnStrip=function(){try{const L=attnList();if(!L.length)return '';const show=L.slice(0,4);return `<div class="card" style="border:3px solid #d97706"><h2>⚠ يحتاجون انتباه (${L.length})</h2>${show.map(o=>`<div style="padding:6px 2px;border-bottom:1px solid #2a3a5a;cursor:pointer" onclick="attnGo('${o.cid}')"><b>${esc(o.n)}</b> <span class="muted">(${esc(o.cn)})</span><br><span style="color:#fbbf24">${esc(o.w)}</span></div>`).join('')}${L.length>4?`<div class="muted" style="padding-top:6px">+ ${L.length-4} آخرون</div>`:''}<div class="row" style="margin-top:8px"><button class="sec" onclick="attnGo('${L[0].cid}')">عرض تقرير المتابعة</button></div></div>`}catch(e){return ''}};
+const _home=VIEWS.home;VIEWS.home=function(){return attnStrip()+_home.apply(this,arguments)};
+setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='home')render()}catch(e){}},95)
 }catch(e){}
