@@ -1,4 +1,4 @@
-const NSV='32';
+const NSV='33';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -128,6 +128,30 @@ else{rep.cls=cls.name;
  }}
 try{localStorage.setItem('w2-fix-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
+/* v33 one-time: Writing 2 redo raises for class 5.1, keep the higher mark. User instruction 2026-12-06. Only the W2 column in 5.1 is touched; ambiguous or missing names are skipped and recorded. */
+try{if(!localStorage.getItem('w2-fix-2026-12-51')){
+const R=[['أحمد حمد النيري',2],['أنس حمود المعمري',1],['حمد هزاع المعمري',5],['هزاع سعيد الحاتمي',4]];
+const rep={t:Date.now(),applied:[],kept:[],missing:[],col:null,cls:null,err:null};
+const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)==='5.1');
+if(!cls)rep.err='no class 5.1';
+else{rep.cls=cls.name;
+ const cols=cls.cols||[];
+ const col=cols.find(k=>/^\s*w\s*2\s*$/i.test(String(k.name)))||cols.find(k=>/writing/i.test(String(k.name))&&/2/.test(String(k.name)));
+ if(!col)rep.err='no Writing 2 column';
+ else{rep.col=String(col.name)+'/'+col.max;
+  const pick=(c,name)=>{const f=c.students.filter(x=>sameStu(x.name,name));if(f.length===1)return f[0];const ex=f.filter(x=>tk(x.name).join(' ')===tk(name).join(' '));return ex.length===1?ex[0]:null};
+  R.forEach(pair=>{const nm0=pair[0],v=pair[1];const s=pick(cls,nm0);
+   if(!s){rep.missing.push(nm0);return}
+   s.g=s.g||{};const old=parseFloat(s.g[col.id]);
+   if(!isNaN(old)&&old>=v){rep.kept.push([nm0,old]);return}
+   s.g[col.id]=v;rep.applied.push([nm0,isNaN(old)?null:old,v])});
+  try{localStorage.setItem('w2-fix-2026-12-51','1')}catch(e){}
+  try{save()}catch(e){}
+  try{banner('✅ Writing 2 (5.1): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
+ }}
+try{localStorage.setItem('w2-fix-51-report',JSON.stringify(rep))}catch(e){}
+}}catch(e){}
+
 })();
 try{const chk=()=>fetch('noor-sync.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const NSV='(\w+)'/);if(m&&m[1]!==NSV){(window.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).then(()=>location.reload())}}).catch(()=>{});setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}catch(e){}
 /* v13: ranking opens on 5/1 with a class dropdown; Student of the Month lives in the class menu with names hidden until revealed */
