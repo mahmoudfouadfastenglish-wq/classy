@@ -13,17 +13,30 @@ const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB
 const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pk},sk,256);const ak=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);
 const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},ak,b64(blob.ct));return JSON.parse(new TextDecoder().decode(pt))}
 function hs(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(36)}
-function apply(D){let added=0,upd=0;D.classes.forEach((cl,ci)=>{let c=S.classes.find(x=>x.id===cl.id);if(!c){c={id:cl.id,grade:cl.grade,name:cl.name,cols:[],notes:'',teams:[],quiz:[],o:S.classes.length+1,students:[],subject:'English'};S.classes.push(c)}
-cl.students.forEach(st=>{let s=c.students.find(x=>x.id===st.id||x.name.trim()===st.name);if(!s){s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:c.students.length+1,phone:''};c.students.push(s);added++;s.nb=0}
-else if(typeof s.nb!=='number'){s.nb=(+s.pts||0)}
-const np=Math.round(st.pts);s.pts=Math.round((+s.pts||0)-s.nb+np);s.nb=np;s.note='ترتيب نور: '+st.rank+' من 82 (آخر تحديث '+D.read+')';upd++})});
-S.noorT=D.read;if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd}}
+const AD='٠١٢٣٤٥٦٧٨٩';
+function nm(x){return String(x==null?'':x).replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
+function tk(x){return nm(x).split(' ').filter(Boolean).map(t=>t.length>4&&t.startsWith('ال')?t.slice(2):t)}
+function sameStu(a,b){const A=tk(a),B=tk(b);if(!A.length||!B.length)return false;if(A.join(' ')===B.join(' '))return true;const sh=A.length<=B.length?A:B,lg=A.length<=B.length?B:A;if(sh.length>=2&&sh.every(t=>lg.includes(t))&&sh[0]===lg[0])return true;if(A.length>=2&&B.length>=2&&A[0]===B[0]&&A[A.length-1]===B[B.length-1])return true;return false}
+function secOf(c){const t=nm((c.name||'')+' '+(c.grade||'')+' '+(c.section||''));let m=t.match(/(\d+)\D+(\d+)/);return m?m[1]+'.'+m[2]:null}
+function findStu(c,name,used){const f=c.students.filter(x=>!used.has(x)&&sameStu(x.name,name));if(f.length===1)return f[0];const ex=f.filter(x=>tk(x.name).join(' ')===tk(name).join(' '));return ex.length===1?ex[0]:null}
+function apply(D){S.classes=S.classes||[];const real=()=>S.classes.filter(c=>!String(c.id).startsWith('noor-5-'));let matched=0,added=0,total=0,upd=0;const rep=[];
+D.classes.forEach(cl=>{const sec=cl.name;total+=cl.students.length;let tgt=real().find(c=>secOf(c)===sec);
+if(!tgt){let best=null,bn=0;real().forEach(c=>{const used=new Set();let n=0;cl.students.forEach(st=>{const s=findStu(c,st.name,used);if(s){used.add(s);n++}});if(n>bn){bn=n;best=c}});if(best&&bn>=Math.max(3,Math.floor(cl.students.length*0.4)))tgt=best}
+let created=false;if(!tgt){tgt=S.classes.find(c=>c.id===cl.id);if(!tgt){tgt={id:cl.id,grade:cl.grade,name:cl.name,cols:[],notes:'',teams:[],quiz:[],o:S.classes.length+1,students:[],subject:'English'};S.classes.push(tgt)}created=true}
+else{S.classes=S.classes.filter(c=>!(String(c.id).startsWith('noor-5-')&&c.id===cl.id&&c!==tgt))}
+const used=new Set();let m=0,ad=0;
+cl.students.forEach(st=>{let s=findStu(tgt,st.name,used);const np=Math.round(st.pts);
+if(s){used.add(s);m++;if(typeof s.nb!=='number')s.nb=(created||String(tgt.id).startsWith('noor-5-'))?(+s.pts||0):0;s.pts=Math.round((+s.pts||0)-s.nb+np);s.nb=np}
+else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:np,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',nb:np};tgt.students.push(s);used.add(s);ad++}
+s.note=(s.note&&!/^ترتيب نور/.test(s.note)?s.note+' | ':'')+'ترتيب نور: '+st.rank+' من 82';upd++});
+matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
+S.noorT=D.read;S.noorV=3;S.noorRep='مطابقة '+matched+' من '+total+(added?' (+'+added+' جدد)':'');if(!cur||!S.classes.find(c=>c.id===cur))cur=S.classes[0].id;save();render();return{added,upd,matched,total,rep:S.noorRep}}
 async function askKey(){let v='';try{v=await navigator.clipboard.readText()}catch(e){}if(!setKey(v)){v=prompt('الصق مفتاح نور أو الرابط كاملا');if(!v||!setKey(v)){if(v)alert('مفتاح غير صحيح');return}}run()}
 let busy=false;
 async function run(){if(busy)return;busy=true;try{const d=localStorage.getItem(LK);if(!d){banner('🔑 مفتاح نور غير موجود على هذا الجهاز: اضغط هنا للصق المفتاح',askKey);return}
 const r=await fetch('noor.enc?v='+Date.now(),{cache:'no-store'});if(!r.ok){banner('تعذر تحميل ملف نور ('+r.status+'): اضغط للمحاولة',()=>{busy=false;run()});return}
-const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.classes.some(c=>c.id==='noor-5-1')){banner('✅ نقاط نور محدثة: '+S.noorT,()=>{busy=false;S.noorT='';run()});return}
+const blob=await r.json();if(S.noorT&&S.noorT>=blob.t&&S.noorV===3){banner('✅ نقاط نور '+S.noorT+' — '+(S.noorRep||''),()=>{busy=false;S.noorT='';run()});return}
 let D;try{D=await dec(d,blob)}catch(e){banner('المفتاح غير صحيح لهذا الملف: اضغط للصق مفتاح جديد',()=>{try{localStorage.removeItem(LK)}catch(e){}busy=false;run()});return}
-const x=apply(D);banner('✅ تم تحميل نقاط نور: '+x.upd+' طالب ('+D.read+')',()=>{busy=false;S.noorT='';run()})}catch(e){banner('تعذر تحميل نقاط نور: '+(e&&e.message||e)+' (اضغط للمحاولة)',()=>{busy=false;run()})}finally{busy=false}}
+const x=apply(D);banner('✅ نقاط نور '+D.read+': تمت مطابقة '+x.matched+' من '+x.total+(x.added?' (+'+x.added+' جدد)':''),()=>{busy=false;S.noorT='';run()})}catch(e){banner('تعذر تحميل نقاط نور: '+(e&&e.message||e)+' (اضغط للمحاولة)',()=>{busy=false;run()})}finally{busy=false}}
 const go=()=>{setTimeout(run,300);setTimeout(run,5000);setTimeout(run,15000)};if(document.readyState==='complete')go();else addEventListener('load',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
 })();
