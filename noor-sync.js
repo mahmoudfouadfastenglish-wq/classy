@@ -9,7 +9,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='25';
+const NSV='26';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -271,3 +271,21 @@ window.bkSend=function(manual){try{if(typeof DEMO!=='undefined'&&DEMO)return Pro
 function bkCard(){let done='';try{done=localStorage.getItem('classy-bk-done')||''}catch(e){}const ok=done===bkDate();return `<div class="card" style="border:3px solid #0b7285"><h2>☁️ النسخ الاحتياطي اليومي (Google Drive)</h2><p class="muted">تُنسخ بياناتك تلقائيا مرة كل يوم في Google Drive دون أي خطوة منك، وتُحفظ آخر 14 نسخة يومية. للاسترجاع: نزّل ملف اليوم من Drive ثم اختره من «استرجاع نسخة» أو «دمج نسخة من جهاز آخر» بالأسفل.</p><p><b>${ok?'✓ نُسخت بيانات اليوم ('+done+')':'لم تُنسخ بيانات اليوم بعد'}</b></p><div class="row"><button class="ok" onclick="bkSend(true)">☁️ نسخ الآن</button></div></div>`}
 try{const _sc=window.syncCard;window.syncCard=function(){const h=_sc?_sc.apply(this,arguments):'';return h+bkCard()};setTimeout(()=>{try{render()}catch(e){}},80)}catch(e){}
 try{const bkAuto=()=>{try{if(typeof DEMO!=='undefined'&&DEMO)return;if(localStorage.getItem('classy-bk-done')===bkDate())return;bkSend(false)}catch(e){}};setTimeout(bkAuto,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkAuto()})}catch(e){}
+
+/* v26: one-tap parent report for WhatsApp - share the report card image via the share sheet; image gains rank, attendance %, date */
+try{
+window.drawRep=function(){const c=C();const cv=$('#cv');if(!cv||!c||!c.students.length)return;const sel=$('#rs');const s=(sel&&c.students.find(x=>x.id===sel.value))||c.students.find(x=>x.id===(typeof RS!=='undefined'?RS.sid:null))||c.students[0];
+ const W=900,rows=c.cols.length,H=390+rows*56+(s.note?90:0);cv.width=W;cv.height=H;const x=cv.getContext('2d');x.direction='rtl';x.textAlign='right';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1d4e89';x.fillRect(0,0,W,90);x.fillStyle='#fff';x.font='bold 34px Tahoma,Arial';x.fillText('تقرير ولي الأمر',W-30,56);
+ x.textAlign='left';x.font='bold 22px Tahoma,Arial';x.fillText('Classy',34,40);x.font='16px Tahoma,Arial';x.fillText('Mr.Mahmoud Fouad',34,64);x.textAlign='right';x.fillStyle='#14202e';x.font='bold 30px Tahoma,Arial';x.fillText(s.name,W-30,140);x.font='24px Tahoma,Arial';x.fillStyle='#4a5868';x.fillText('الفصل: '+c.name+'   التاريخ: '+today(),W-30,178);
+ const st=attStats(s);const ov=wScore(c,s);x.fillText(`النسبة العامة: ${ov===null?'—':Math.round(ov)+'%'}   (رسمي ${hasG(s)?pctOf(c,s)+'%':'—'} · نور ${hasN(s)?Math.round(noorPct(s))+'%':'—'})   النقاط: ${s.pts}`,W-30,212);
+ let rk='—';try{rk=rankOf(c,s)+' من '+c.students.length}catch(e){}
+ x.fillText(`الترتيب: ${rk}   الحضور: ${attPct(s)}%   (حاضر ${st.p} · غياب ${st.a} · تأخر ${st.l} · بعذر ${st.e})`,W-30,248);
+ let y=262;x.fillStyle='#e9eef5';x.fillRect(30,y,W-60,48);x.fillStyle='#14202e';x.font='bold 24px Tahoma,Arial';x.fillText('البند',W-50,y+33);x.textAlign='left';x.fillText('الدرجة',60,y+33);x.textAlign='right';y+=48;
+ c.cols.forEach(k=>{x.strokeStyle='#c9c2b3';x.strokeRect(30,y,W-60,56);x.font='24px Tahoma,Arial';x.fillText(k.name,W-50,y+37);x.textAlign='left';x.fillText((s.g[k.id]===''||s.g[k.id]==null?'—':s.g[k.id])+' / '+k.max,60,y+37);x.textAlign='right';y+=56});
+ x.fillStyle='#1d4e89';x.font='bold 28px Tahoma,Arial';x.fillText('المجموع',W-50,y+44);x.textAlign='left';x.fillText(total(c,s)+' / '+maxT(c),60,y+44);x.textAlign='right';y+=70;
+ if(s.note){x.fillStyle='#14202e';x.font='22px Tahoma,Arial';x.fillText('ملاحظة: '+s.note.slice(0,70),W-30,y+20)}};
+window.parShare=async function(){try{drawRep();const cv=$('#cv');if(!cv)return;const u=cv.toDataURL('image/png');const b=await (await fetch(u)).blob();const f=new File([b],'report.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'تقرير ولي الأمر'})}else{const a=document.createElement('a');a.href=u;a.download='report.png';a.click();toast('حُفظت الصورة، أرفقها في واتساب')}}catch(e){toast('تعذر إنشاء الصورة')}};
+const _repStu=window.repStu;window.repStu=function(){let h=_repStu.apply(this,arguments);try{h=h.replace('<button onclick="drawRep();dlRep()">','<button class="ok" style="font-size:1.15em;font-weight:800" onclick="parShare()">📤 مشاركة التقرير لولي الأمر</button><button onclick="drawRep();dlRep()">')}catch(e){}return h};
+setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='rep')render()}catch(e){}},90)
+}catch(e){}
