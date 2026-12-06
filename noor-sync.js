@@ -9,7 +9,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='15';
+const NSV='17';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -211,3 +211,24 @@ o.querySelector('#cppr').onclick=()=>{o.remove();prnOpen('<div style="text-align
 o.querySelector('#cpsh').onclick=async()=>{try{const b=await (await fetch(url)).blob();const f=new File([b],'ana-majeed.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'كوبون أنا مجيد'});else toast('احفظ الصورة ثم شاركها')}catch(e){}}}catch(e){toast('تعذر إنشاء الكوبون')}};
 
 try{const st=document.createElement('style');st.textContent='#celov{display:flex!important;flex-direction:column;overflow-y:auto}#celov .cert,#celov .certl{margin:auto!important;width:100%;max-width:640px}#celov .cert .nm,#celov .certl .nm{font-size:min(11vw,50px)!important;line-height:1.2!important;font-weight:900!important}';document.head.appendChild(st)}catch(e){}
+
+/* v16: the Points leaderboard moves to its own sidebar item "الإحصائيات" */
+try{
+const MARK='<div class="card" style="margin-top:12px"><h2>🏆 الترتيب</h2>';
+const _b2=window.boardHTML;
+window.boardHTML=function(ctx){let h=_b2.apply(this,arguments);try{if(ctx!=='les'&&typeof h==='string'){const i=h.indexOf(MARK);if(i>=0)h=h.slice(0,i)}}catch(e){}return h};
+if(!TABS.some(t=>t[0]==='stats')){const i=TABS.findIndex(t=>t[0]==='gstat');TABS.splice(i<0?TABS.length:i,0,['stats','📊 الإحصائيات'])}
+try{IC.stats=IC.rank}catch(e){}
+VIEWS.stats=function(){const c=C();if(!c)return '';const cs=S.classes||[];
+const bar=cs.length>1?`<div class="card" style="padding:8px"><div class="ptabs" style="display:flex;gap:6px;flex-wrap:wrap">${cs.map((z,i)=>`<button class="${z.id===cur?'on':''}" style="flex:1;min-width:90px" onclick="cur='${z.id}';render()">${esc(cs.length===3?'5.'+(i+1):z.name)} (${z.students.length})</button>`).join('')}</div></div>`:'';
+return bar+`<div class="card"><h2>🏆 الترتيب</h2><div class="ptabs">${[['day','اليوم'],['week','الأسبوع'],['month','الشهر'],['term','الفصل']].map(([k,l])=>`<button class="${PS.per===k?'on':''}" onclick="PS.per='${k}';render()">${l}</button>`).join('')}</div>${rankHTML(c,PS.per,40)}</div>`};
+setTimeout(()=>{try{render()}catch(e){}},50)
+}catch(e){}
+
+/* v17: grades table: vertical column headers, compact cells, fixed # and name columns */
+try{const st=document.createElement('style');st.textContent='.gt{width:auto!important}.gt th,.gt td{padding:4px 2px!important;text-align:center}.gt th .vh{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;max-height:150px;font-size:13px;padding:2px 0}.gt th small{display:block;font-size:11px;line-height:1.2;white-space:nowrap}.gt td input{width:40px!important;min-width:0!important;padding:5px 2px!important;text-align:center}.gt th:nth-child(1),.gt td:nth-child(1){position:sticky;right:0;z-index:2;background:#22324f;min-width:26px}.gt td:nth-child(1){background:#16233f}.gt th:nth-child(2),.gt td:nth-child(2){position:sticky;right:26px;z-index:2;background:#22324f;min-width:135px;font-size:14px;text-align:right;white-space:normal;border-left:2px solid #35507c}.gt td:nth-child(2){background:#16233f}.gt th{vertical-align:bottom}';document.head.appendChild(st);
+const _g=VIEWS.grades;VIEWS.grades=function(){let h=_g.apply(this,arguments);if(typeof h!=='string')return h;
+const a=h.indexOf('<div class="scroll"><table>');if(a<0)return h;let b=h.indexOf('</table>',a);let seg=h.slice(a,b);
+seg=seg.replace('<div class="scroll"><table>','<div class="scroll"><table class="gt">');
+let n=0;seg=seg.replace(/<th>([\s\S]*?)<\/th>/g,(m,c)=>{n++;if(n<=2)return m;const j=c.indexOf('<br>');if(j<0)return m;const nm0=c.slice(0,j);let rest=c.slice(j).replace(/ \(وزن /,'</small><small>وزن ').replace(/\)<\/small>/,'</small>');return '<th><span class="vh">'+nm0+'</span>'+rest+'</th>'});
+return h.slice(0,a)+seg+h.slice(b)}}catch(e){}
