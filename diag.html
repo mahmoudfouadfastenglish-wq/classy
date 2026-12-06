@@ -9,6 +9,7 @@ L.push('state: '+(S?'found':'MISSING'));
 if(S){L.push('noorV='+S.noorV+' noorT='+S.noorT);L.push('rep='+(S.noorRep||''));L.push('wt='+JSON.stringify(S.wt)+' wtSet='+S.wtSet);
 (S.classes||[]).forEach(c=>{const st=c.students||[];L.push((c.name||c.id)+': n='+st.length+' withNoor='+st.filter(s=>s.noor!=null&&s.noor!=='').length+' withNb='+st.filter(s=>'nb' in s).length+' sumPts='+Math.round(st.reduce((a,s)=>a+(+s.pts||0),0))+' cols='+(c.cols||[]).length)});
 const sdl=(S.classes||[]).flatMap(c=>c.students||[]).find(s=>/حمد شهاب/.test(s.name||''));if(sdl)L.push('sample حمد شهاب: pts='+sdl.pts+' noor='+sdl.noor+' nb='+sdl.nb)}
+try{const dr=JSON.parse(localStorage.getItem('noor-dup-report')||'null');L.push('dedupe report: '+(dr?dr.r.length+' items':'none'));if(dr)dr.r.forEach(x=>L.push(' - '+x))}catch(e){}
 try{const rs=await navigator.serviceWorker.getRegistrations();L.push('service workers: '+rs.length)}catch(e){L.push('sw n/a')}
 try{L.push('caches: '+(await caches.keys()).join(','))}catch(e){}
 const a=await (await fetch('noor-sync.js?d='+Date.now(),{cache:'no-store'})).text();L.push('server noor-sync NSV='+((a.match(/const NSV='(\w+)'/)||[])[1]));
