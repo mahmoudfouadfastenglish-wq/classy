@@ -9,7 +9,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-const NSV='19';
+const NSV='20';
 function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
@@ -79,7 +79,9 @@ if(losers.size){const used=new Set(c.students.filter(s=>!losers.has(s)));const n
 if(ch){try{localStorage.setItem('noor-dup-report',JSON.stringify({t:Date.now(),r:DUPR}))}catch(e){}persist();save();render()}return ch}
 let NB={};try{NB=JSON.parse(localStorage.getItem('noor-bonus-v1')||'{}')||{}}catch(e){}
 const bonusOf=id=>Object.values(NB[id]||{}).reduce((a,b)=>a+(+b||0),0);
-window.__nb={has:(id,k)=>!!(NB[id]&&NB[id][k]),add(id,k,v){NB[id]=NB[id]||{};if(NB[id][k])return false;NB[id][k]=v;try{localStorage.setItem('noor-bonus-v1',JSON.stringify(NB))}catch(e){}const s=(S.classes||[]).flatMap(c=>c.students).find(x=>x.id===id);if(s){s.noor=(+s.noor||0)+v;NMAP[id]=s.noor;persist()}return true},del(id,k){if(!(NB[id]&&NB[id][k]))return false;const v=NB[id][k];delete NB[id][k];try{localStorage.setItem('noor-bonus-v1',JSON.stringify(NB))}catch(e){}const s=(S.classes||[]).flatMap(c=>c.students).find(x=>x.id===id);if(s){s.noor=Math.max(0,(+s.noor||0)-v);NMAP[id]=s.noor;persist()}return true}};
+window.__nb={has:(id,k)=>!!(NB[id]&&NB[id][k]),add(id,k,v){NB[id]=NB[id]||{};if(NB[id][k])return false;NB[id][k]=v;try{localStorage.setItem('noor-bonus-v1',JSON.stringify(NB))}catch(e){}return true},del(id,k){if(!(NB[id]&&NB[id][k]))return false;delete NB[id][k];try{localStorage.setItem('noor-bonus-v1',JSON.stringify(NB))}catch(e){}return true}};
+/* v20: the +30 reward lives only in the noor-bonus-v1 ledger and the points log; it never touches official Noor values or rankings. One-time fix: remove any bonus previously merged into s.noor/NMAP and force a re-read of the official file. */
+try{if(!localStorage.getItem('nb-fix-v1')){localStorage.setItem('nb-fix-v1','1');(S.classes||[]).forEach(c=>(c.students||[]).forEach(s=>{const b=bonusOf(s.id);if(b>0&&+s.noor>0){s.noor=Math.max(0,(+s.noor||0)-b);NMAP[s.id]=s.noor}}));persist();S.noorT='';try{save()}catch(e){}}}catch(e){}
 function apply(D){S.classes=S.classes||[];const real=()=>S.classes.filter(c=>!String(c.id).startsWith('noor-5-'));let matched=0,added=0,total=0,upd=0;const rep=[];
 D.classes.forEach(cl=>{const sec=cl.name;total+=cl.students.length;let tgt=real().find(c=>secOf(c)===sec);
 if(!tgt){let best=null,bn=0;real().forEach(c=>{const used=new Set();let n=0;cl.students.forEach(st=>{const s=findStu(c,st.name,used);if(s){used.add(s);n++}});if(n>bn){bn=n;best=c}});if(best&&bn>=Math.max(3,Math.floor(cl.students.length*0.4)))tgt=best}
@@ -87,8 +89,8 @@ let created=false;if(!tgt){tgt=S.classes.find(c=>c.id===cl.id);if(!tgt){tgt={id:
 else{S.classes=S.classes.filter(c=>!(String(c.id).startsWith('noor-5-')&&c.id===cl.id&&c!==tgt))}
 const used=new Set();let m=0,ad=0;
 cl.students.forEach(st=>{let s=findStu(tgt,st.name,used);const np=Math.round(st.pts);
-if(s){used.add(s);m++;if(!MIG[s.id]){if(typeof s.nb==='number'){s.pts=Math.max(0,Math.round((+s.pts||0)-s.nb))}else if(np>=300&&(+s.pts||0)>=np-1&&(+s.pts-np)<0.25*np+150){s.pts=Math.max(0,Math.round(+s.pts-np))}MIG[s.id]=1}delete s.nb;s.noor=np+bonusOf(s.id);NMAP[s.id]=s.noor}
-else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np+bonusOf(st.id)};NMAP[s.id]=np+bonusOf(st.id);MIG[s.id]=1;tgt.students.push(s);used.add(s);ad++}
+if(s){used.add(s);m++;if(!MIG[s.id]){if(typeof s.nb==='number'){s.pts=Math.max(0,Math.round((+s.pts||0)-s.nb))}else if(np>=300&&(+s.pts||0)>=np-1&&(+s.pts-np)<0.25*np+150){s.pts=Math.max(0,Math.round(+s.pts-np))}MIG[s.id]=1}delete s.nb;s.noor=np;NMAP[s.id]=np}
+else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np};NMAP[s.id]=np;MIG[s.id]=1;tgt.students.push(s);used.add(s);ad++}
 {const base=String(s.note||'').split(' | ').filter(x=>x&&!/^ترتيب نور/.test(x.trim())).join(' | ');s.note=(base?base+' | ':'')+'ترتيب نور: '+st.rank+' من 82'};upd++});
 try{dedupe(tgt,used)}catch(e){DUPR.push('خطأ دمج: '+(e&&e.message||e))}
 matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
