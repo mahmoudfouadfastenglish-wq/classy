@@ -103,7 +103,7 @@ try{const chk=()=>fetch('noor-sync.js?'+Date.now(),{cache:'no-store'}).then(r=>r
 /* v13: ranking opens on 5/1 with a class dropdown; Student of the Month lives in the class menu with names hidden until revealed */
 try{
 const _go=window.go;
-if(typeof _go==='function'&&!window.__goR){window.__goR=1;window.go=function(t){try{if(t==='rank'&&tab!=='rank'){const cs=S.classes||[];const f=cs.find(c=>/(^|\D)5\D+1(\D|$)/.test(String(c.name||'')))||cs[0];if(f)cur=f.id}}catch(e){}return _go.apply(this,arguments)}}
+if(typeof _go==='function'&&!window.__goR){window.__goR=1;window.go=function(t){try{if((t==='rank'||t==='students')&&tab!==t){const cs=S.classes||[];const f=cs.find(c=>/(^|\D)5\D+1(\D|$)/.test(String(c.name||'')))||cs[0];if(f)cur=f.id}}catch(e){}return _go.apply(this,arguments)}}
 const _rk=VIEWS.rank;
 VIEWS.rank=function(){let h=_rk();try{const b=botmCard();if(b&&h.startsWith(b))h=h.slice(b.length)}catch(e){}
 const cs=S.classes||[];const sel=`<div class="card" style="padding:8px 12px"><div class="row" style="align-items:center;gap:8px"><b>🏫 الصف:</b><select aria-label="اختيار الصف" style="flex:1" onchange="cur=this.value;render()">${cs.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>`;
@@ -167,3 +167,8 @@ for(let j=0;j<18;j++)tone(1500+Math.random()*2500,R0+.8+j*.22,.25,'sine',.1)
 for(let i=0;i<10;i++)TM.push(setTimeout(()=>{if(!alive||done)return;const n=ov.querySelector('#bmn');n.textContent=10-i;n.style.animation='none';void n.offsetWidth;n.style.animation='bmpop .5s ease-out';n.style.color=i>=7?'#ff5a4d':'#ffd43b';ov.style.animation='none';void ov.offsetWidth;ov.style.animation='bmflash .6s ease-out';ov.querySelector('#bmsub').textContent=i<4?'استعد... 🤫':i<7?'الإثارة تزيد... 🔥':'لحظات ويظهر الاسم! 😱';try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},150+i*2500));
 TM.push(setTimeout(()=>{if(alive&&!done)showName(true)},150+25000));
 }catch(e){toast('تعذر العرض')}}}catch(e){}
+
+/* v13: Students page has one tab per class (default first class = 5.1) */
+try{const _st=VIEWS.students;VIEWS.students=function(){const cs=S.classes||[];let bar='';
+if(cs.length>1){const lab=(c,i)=>cs.length===3?'5.'+(i+1):c.name;bar=`<div class="card" style="padding:8px"><div class="ptabs" style="display:flex;gap:6px;flex-wrap:wrap">${cs.map((c,i)=>`<button class="${c.id===cur?'on':''}" style="flex:1;min-width:90px" onclick="cur='${c.id}';render()">${esc(lab(c,i))} (${c.students.length})</button>`).join('')}</div></div>`}
+return bar+_st()}}catch(e){}
