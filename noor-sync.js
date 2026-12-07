@@ -1,4 +1,4 @@
-const NSV='43';
+const NSV='44';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -38,7 +38,7 @@ if(typeof rankRows==='function'){const orr=rankRows;window.rankRows=function(c){
 /* board: show Noor points on the cards in the Noor view (or when Classy points are all zero); default board view = Noor */
 try{if(typeof boardHTML==='function'){const ob=boardHTML;window.boardHTML=function(ctx){let h=ob(ctx);try{const c=C();if(!c||typeof h!=='string')return h;const allZero=c.students.every(s=>!(+s.pts));const anyN=c.students.some(s=>hasN(s));const showN=anyN&&(PS.sort==='noor'||(allZero&&PS.sort!=='pts'));const by0={};c.students.forEach(s=>by0[s.id]=s);if(PS.sort==='final'){return h.replace(/(cardTap\('([^']+)'\)[\s\S]*?<span class="stp[^"]*">)([^<]*)(<\/span>)/g,(m,a,id,v,z)=>{const s=by0[id];const f=s?wScore(c,s):null;return s?a+(f===null?'—':(Math.round(f*10)/10)+'%')+z:m})}
 if(!showN)return h;
-const by={};c.students.forEach(s=>by[s.id]=s);return h.replace(/(cardTap\('([^']+)'\)[\s\S]*?<span class="stp[^"]*">)([^<]*)(<\/span>)/g,(m,a,id,v,z)=>{const s=by[id];return s&&hasN(s)?a+Math.round(+s.noor)+' نور'+z:m})}catch(e){return h}}}
+const by={};c.students.forEach(s=>by[s.id]=s);return h.replace(/(cardTap\('([^']+)'\)[\s\S]*?<span class="stp[^"]*">)([^<]*)(<\/span>)/g,(m,a,id,v,z)=>{const s=by[id];if(!(s&&hasN(s)))return m;const rk=+s.nrank||+((String(s.note||'').match(/ترتيب نور: (\d+)/)||[])[1]||0);return a+Math.round(+s.noor)+' نور'+(rk?' <span style="font-size:.7em;opacity:.8">#'+rk+'</span>':'')+z})}catch(e){return h}}}
 if(typeof PS==='object'&&PS&&!PS.sort&&!PS.noorDef){PS.noorDef=1;PS.sort='noor'}}catch(e){}
 function hs(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h.toString(36)}
 const AD='٠١٢٣٤٥٦٧٨٩';
@@ -89,8 +89,8 @@ let created=false;if(!tgt){tgt=S.classes.find(c=>c.id===cl.id);if(!tgt){tgt={id:
 else{S.classes=S.classes.filter(c=>!(String(c.id).startsWith('noor-5-')&&c.id===cl.id&&c!==tgt))}
 const used=new Set();let m=0,ad=0;
 cl.students.forEach(st=>{if(/منتصر/.test(String(st.name||'')))return;let s=findStu(tgt,st.name,used);const np=Math.round(st.pts);
-if(s){used.add(s);m++;if(!MIG[s.id]){if(typeof s.nb==='number'){s.pts=Math.max(0,Math.round((+s.pts||0)-s.nb))}else if(np>=300&&(+s.pts||0)>=np-1&&(+s.pts-np)<0.25*np+150){s.pts=Math.max(0,Math.round(+s.pts-np))}MIG[s.id]=1}delete s.nb;s.noor=np;NMAP[s.id]=np}
-else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np};NMAP[s.id]=np;MIG[s.id]=1;tgt.students.push(s);used.add(s);ad++}
+if(s){used.add(s);m++;if(!MIG[s.id]){if(typeof s.nb==='number'){s.pts=Math.max(0,Math.round((+s.pts||0)-s.nb))}else if(np>=300&&(+s.pts||0)>=np-1&&(+s.pts-np)<0.25*np+150){s.pts=Math.max(0,Math.round(+s.pts-np))}MIG[s.id]=1}delete s.nb;s.noor=np;NMAP[s.id]=np;if(st.rank)s.nrank=st.rank}
+else{s={id:st.id,name:st.name,av:AV[parseInt(hs(st.name),36)%AV.length],pts:0,g:{},att:{},note:'',o:tgt.students.length+1,phone:'',noor:np,nrank:st.rank};NMAP[s.id]=np;MIG[s.id]=1;tgt.students.push(s);used.add(s);ad++}
 {const base=String(s.note||'').split(' | ').filter(x=>x&&!/^ترتيب نور/.test(x.trim())).join(' | ');s.note=(base?base+' | ':'')+'ترتيب نور: '+st.rank+' من 82'};upd++});
 try{dedupe(tgt,used)}catch(e){DUPR.push('خطأ دمج: '+(e&&e.message||e))}
 matched+=m;added+=ad;rep.push(sec+'→'+tgt.name+' ('+m+'/'+cl.students.length+(ad?' +'+ad+' جدد':'')+')')});
