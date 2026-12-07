@@ -1,4 +1,4 @@
-const NSV='41';
+const NSV='42';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
 const PUB={x:"SWOgJpri-gBDXYNdtGKZeCc7QItvyiNEFx_a-FbJOD8",y:"ab5hRgNaOFTMtdbU-nJN5ZC0uyoQCAKjxe23RDSF2mE"};
@@ -10,7 +10,7 @@ const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.ch
 function setKey(v){v=(v||'').trim();const mm=v.match(/nk=([A-Za-z0-9_-]{43})/);if(mm)v=mm[1];if(!/^[A-Za-z0-9_-]{43}$/.test(v))return false;try{localStorage.setItem(LK,v)}catch(e){return false}return true}
 const m=location.hash.match(/nk=([A-Za-z0-9_-]{43})/);
 if(m){setKey(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}b.textContent=txt;b.onclick=cb||null;try{clearTimeout(window.__bnT);if(txt.indexOf('\u2705')>=0)window.__bnT=setTimeout(()=>{const x=document.getElementById('noorbn');if(x)x.remove()},4000)}catch(e){}}
+function banner(txt,cb){txt='[v'+NSV+'] '+txt;try{let p=document.getElementById('noorpill');if(!p){p=document.createElement('div');p.id='noorpill';p.style.cssText='position:fixed;top:2px;left:2px;z-index:99999;background:#f2c200;color:#000;font:700 11px system-ui;padding:1px 6px;border-radius:8px;pointer-events:none';document.body.appendChild(p)}p.textContent='v'+NSV+' '+(txt.length>40?txt.slice(0,40):txt)}catch(e){}let b=document.getElementById('noorbn');if(!b){b=document.createElement('div');b.id='noorbn';b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;z-index:9999;background:#1b2a4a;color:#fff;border:2px solid #f2c200;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;direction:rtl;cursor:pointer';document.body.appendChild(b)}if(txt.indexOf('\u2705')>=0)return;b.textContent=txt;b.onclick=cb||null}
 async function dec(d,blob){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:blob.epk.x,y:blob.epk.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);
 const sk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:PUB.x,y:PUB.y,d,ext:true},{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
 const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pk},sk,256);const ak=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);
@@ -323,7 +323,10 @@ if(typeof certOpen==='function'){window.certOpen=function(){const c=C(),s=c.stud
 if(typeof certHTML==='function'){const _ch=certHTML;window.certHTML=function(D,s,light){let h=_ch(D,s,light);if(light){h=h.split('background:#fff!important;color:#14202e!important').join('background:#0e1b36!important;color:#ffffff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact').split('#8a6508').join('#ffd43b').split('color:#14202e').join('color:#e8eef9')}return h}}
 }catch(e){}
 
-try{const chk=()=>fetch('noor-sync.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const NSV='(\w+)'/);if(m&&m[1]!==NSV){(window.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).then(()=>location.reload())}}).catch(()=>{});setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}catch(e){}
+try{const updPill=v=>{try{const p=document.getElementById('noorpill');if(p){p.textContent='v'+NSV+' \u2192 v'+v+' \u00b7 \u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u062d\u062f\u064a\u062b';p.style.pointerEvents='auto';p.style.cursor='pointer';p.style.font='700 13px system-ui';p.onclick=()=>{(window.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).then(()=>location.reload())}}}catch(e){}};
+const doUpd=v=>{try{if(sessionStorage.getItem('noor-upd-try')===v){updPill(v);return}sessionStorage.setItem('noor-upd-try',v)}catch(e){}(window.caches?caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))):Promise.resolve()).then(()=>location.reload())};
+const chk=init=>fetch('noor-sync.js?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/const NSV='(\w+)'/);if(m&&m[1]!==NSV){if(init)doUpd(m[1]);else updPill(m[1])}}).catch(()=>{});
+setTimeout(()=>chk(true),4000);setInterval(()=>chk(false),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk(false)})}catch(e){}
 /* v13: ranking opens on 5/1 with a class dropdown; Student of the Month lives in the class menu with names hidden until revealed */
 try{
 const _go=window.go;
