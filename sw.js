@@ -1,4 +1,5 @@
-const C='classy-v5-2026-12-06b',F=['./','./index.html','./manifest.json','./icon.svg'];
+const C='classy-v6-2026-12-07',F=['./','./index.html','./manifest.json','./icon.svg'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;const canon=u.origin+u.pathname;
+e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(!u.search||canon.endsWith('/noor.enc')||canon.endsWith('/noor-sync.js')){try{const c=r.clone();caches.open(C).then(x=>x.put(canon,c))}catch(e){}}return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match(canon))))});
