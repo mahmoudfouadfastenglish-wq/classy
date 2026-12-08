@@ -25,6 +25,31 @@
      "f": 0
     }
    ]
+  },
+  {
+   "id": "sp7-12-0812-1",
+   "addsp": {
+    "match": "5.",
+    "from": 7,
+    "to": 12
+   }
+  },
+  {
+   "id": "order-noor5-0812-1",
+   "order": {
+    "match": "5.",
+    "list": [
+     "Short Test 1",
+     "Short Test 2",
+     "Presentation",
+     "Interaction",
+     "Reading",
+     "Writing 1",
+     "Writing 2",
+     "GRM/VCB",
+     "Semester Test"
+    ]
+   }
   }
  ]
 }
