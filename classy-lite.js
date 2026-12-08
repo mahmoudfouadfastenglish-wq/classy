@@ -63,7 +63,6 @@ render=function(){_render.apply(this,arguments);try{
  [].slice.call(m.querySelectorAll('.ccard > .row')).forEach(function(r){r.remove()});
  [].slice.call(m.querySelectorAll('button')).forEach(function(b){if(/مؤقت المهام/.test(b.innerText))b.remove()});
 }catch(e){}};
-try{var tk=document.getElementById('tkp');if(tk)tk.style.display='none'}catch(e){}
 try{var tab0=sessionStorage.getItem('cl-tab');if(tab0==='tt'||tab0==='seat'||tab0==='skl'||tab0==='stats'||tab0==='gstat'){go(tab0)}}catch(e){}
 render();
 }catch(e){try{console.error('lite',e)}catch(_){}}
