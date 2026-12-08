@@ -370,7 +370,7 @@ const HOMES={
 };
 const tilesHTML=()=>''&&'<div class="tiles">'+TILES.filter(x=>x[0]!=='lesson').map(([k,l,sm,c,tn,ic,fn,h])=>`<button class="tile${h?' hero':''}" style="--c:${c};--t:${tn}" onclick="${fn}"><span class="ic">${ico(ic)}</span><span>${l}<br><small>${sm}</small></span></button>`).join('')+'</div>';
 const VIEWS={help(){return '<div class="card"><h2>❓ دليل الاستخدام</h2>'+HELP.map(([a,b])=>`<p><b>${a}:</b> ${b}</p>`).join('')+'</div>'},
-home(){let hs=window.HS||S.hs||2;if(!HOMES[hs])hs=2;return HOMES[hs](C())+hsPick(hs)},
+home(){let hs=window.HS||S.hs||2;if(!HOMES[hs])hs=2;return HOMES[hs](C())},
 home_old(){const c=C(),n=c.students.length;const t=today();
  const ab=c.students.filter(s=>s.att[t]==='a').length;const pr=c.students.filter(s=>s.att[t]==='p').length;
  const avg=clsAvg(c);
@@ -764,7 +764,7 @@ function gsGo(cid,x){const b=document.getElementById('gsr');if(b)b.remove();cons
 function ovHTML(w){const c=C();if(!c)return '';const al=S.classes.reduce((a,k)=>a+k.students.length,0);const fol=[];az(c).forEach(s=>{const r=[],a=attStats(s);if(pctOf(c,s)<needThr()&&c.cols.some(k=>s.g[k.id]!==undefined&&s.g[k.id]!==''))r.push('مستوى منخفض ('+pctOf(c,s)+'%)');if(a.a>=absThr())r.push('غياب '+a.a+' أيام');if(s.pts<0)r.push('نقاط سالبة');if(r.length)fol.push([s,r.join(' - ')])});const top=[...c.students].sort((x,y)=>total(c,y)-total(c,x)).slice(0,5);const exc=c.students.filter(s=>pctOf(c,s)>=90).length;const h=hstats(c);
  return nlHTML()+`<div class="ovs"><div class="stat"><b>${al}</b>طالب</div><div class="stat"><b>${h.pr}</b>حاضر اليوم</div><div class="stat"><b>${h.ab}</b>غائب اليوم</div><div class="stat"><b>${fol.length}</b>يحتاجون متابعة</div><div class="stat"><b>${exc}</b>متميزون (90%+)</div></div>`+`__SPLIT__<div class="ov2"><div class="card"><h2>🥇 أعلى 5 طلاب - ${esc(c.name)}</h2>${top.map((s,i)=>{const p=pctOf(c,s);return `<div class="rk"><span class="n">${i+1}. ${esc(s.name)}</span><span class="b"><i style="width:${p}%"></i></span><span class="v">${p}%</span></div>`}).join('')||'<div class="empty">لا طلاب</div>'}</div><div class="card"><h2>⚠ يحتاجون متابعة (${fol.length})</h2>${fol.slice(0,6).map(([s,r])=>{const g=hasG(s),p=g?pctOf(c,s):null;const rs=r.split(' - ').filter(x=>!/^مستوى منخفض/.test(x)).join(' · ')||(g?'مستوى منخفض':'');return `<div class="rkf"><div class="top"><span class="n">${esc(s.name)}</span>${g?`<span class="b"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></span><span class="v">${p}%</span>`:''}</div>${rs?`<small>${esc(rs)}</small>`:''}</div>`}).join('')||'<div class="empty">لا أحد 👍</div>'}${fol.length?'<button class="sec sm" onclick="RS.t=\'fol\';go(\'rep\')">عرض الكل في التقارير</button>':''}</div></div>`}
 const _vh=VIEWS.home;VIEWS.home=()=>{const p=ovHTML().split('__SPLIT__');return p[0]+_vh()+(p[1]||'')};
-VIEWS.tools=function(){return VIEWS.notes()+VIEWS.data()+VIEWS.help()+`<p class="muted" style="text-align:center">إصدار Classy: <b dir="ltr">${VER}</b></p>`};
+VIEWS.tools=function(){return hsPick(window.HS||S.hs||2)+VIEWS.notes()+VIEWS.data()+VIEWS.help()+`<p class="muted" style="text-align:center">إصدار Classy: <b dir="ltr">${VER}</b></p>`};
 
 /* ===== Classy extras: prep, exams, question bank, task timer, next lesson ===== */
 const NOT=typeof Notification!=='undefined';
