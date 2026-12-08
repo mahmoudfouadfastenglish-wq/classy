@@ -1032,6 +1032,19 @@ const _toolsV=VIEWS.tools;VIEWS.tools=function(){return `<div class="card mobonl
  <div class="row" style="margin-top:8px"><input class="gs2" placeholder="🔍 ابحث عن طالب أو صف" oninput="gSearch(this.value)" autocomplete="off" style="flex:1;min-width:0"></div>
  <div class="row" style="margin-top:8px"><button onclick="addClass()">+ فصل جديد</button><button class="sec" onclick="tkOpen()">⏱ مؤقت المهام</button><button class="sec" onclick="toggleXL()">أ+ تكبير الخط</button><button class="sec" onclick="delClass()" style="color:#ff8a80">🗑 حذف الفصل</button>${typeof dp!=='undefined'&&dp?'<button class="warn" onclick="doInstall()">تثبيت على الجوال</button>':''}</div></div>`+_toolsV()};
 try{IC.gstat=IC.rank}catch(e){}
+IC.spl='<path d="M8 38L18 10l10 28M12 28h12M34 14v24M34 14h8M34 26h6"/>';
+TABS.splice(TABS.findIndex(t=>t[0]==='grades')+1,0,['spl','🔤 Spelling']);
+const SPRX=/spell|سبل|سبيل|إملاء|املاء/i;
+function spMig(){let ch=0;(S.classes||[]).forEach(c=>{if(c.splm)return;(c.cols||[]).forEach(k=>{if(SPRX.test(k.name||'')){k.sp=1;ch++}});c.splm=1;ch++});if(ch&&!DEMO){try{save()}catch(e){}}}
+function spMove(id,v){const k=C().cols.find(x=>x.id===id);if(!k)return;if(v)k.sp=1;else delete k.sp;save();render()}
+function spSum(sid){const c=C(),s=c.students.find(x=>x.id===sid),e=document.getElementById('sp_'+sid);if(!e)return;e.textContent=r2(c.cols.filter(k=>k.sp).reduce((a,k)=>a+(parseFloat(s.g[k.id])||0),0))}
+VIEWS.spl=function(){const c=C();if(!c)return '';const sp=c.cols.filter(k=>k.sp),oth=c.cols.filter(k=>!k.sp);
+const mx=r2(sp.reduce((a,k)=>a+(+k.max||0),0));
+return `<div class="card"><h2>🔤 Spelling - ${esc(c.name)}</h2><p class="muted">درجات Spelling منقولة من شاشة الدرجات. تبقى محسوبة في المجموع كما كانت.</p>${sp.length?(c.students.length?`<div class="scroll"><table><tr><th>#</th><th>الطالب</th>${sp.map(k=>`<th>${esc(k.name)}<br><small>/${k.max}</small></th>`).join('')}<th style="white-space:nowrap">المجموع<br><small>/${mx}</small></th><th style="white-space:nowrap">الكلي<br><small>/${maxT(c)}</small></th></tr>${az(c).map((s,i)=>!hit(s)?'':`<tr><td>${i+1}</td><td class="nm">${esc(s.name)}</td>${sp.map(k=>`<td><input class="g" type="number" inputmode="decimal" min="0" max="${k.max}" value="${s.g[k.id]??''}" onchange="setG('${s.id}','${k.id}',this);spSum('${s.id}')"></td>`).join('')}<td><b id="sp_${s.id}">${r2(sp.reduce((a,k)=>a+(parseFloat(s.g[k.id])||0),0))}</b></td><td><b id="t_${s.id}">${total(c,s)}</b></td></tr>`).join('')}</table></div>`:'<div class="empty">أضف طلابا أولا</div>'):'<div class="empty">لا توجد أعمدة Spelling في هذا الفصل بعد. انقل عمودا من القائمة بالأسفل.</div>'}</div>
+<div class="card"><h2>إدارة الأعمدة</h2>${sp.map(k=>`<div class="row"><b style="flex:1">${esc(k.name)} <small>/${k.max}</small></b><button class="sec sm" onclick="spMove('${k.id}',0)">إعادة إلى الدرجات</button></div>`).join('')}${oth.length?`<p class="muted">أعمدة الدرجات:</p>`+oth.map(k=>`<div class="row"><span style="flex:1">${esc(k.name)} <small>/${k.max}</small></span><button class="ok sm" onclick="spMove('${k.id}',1)">نقل إلى Spelling</button></div>`).join(''):''}</div>`};
+function hideSp(){let e=document.getElementById('spcss');if(e)e.remove();if(tab!=='grades')return;const c=C();if(!c)return;let r='';c.cols.forEach((k,i)=>{if(k.sp)r+=`#main .cgi:nth-child(${i+1}){display:none}#main table tr>*:nth-child(${i+3}){display:none}`});if(r){e=document.createElement('style');e.id='spcss';e.textContent=r;document.head.appendChild(e)}}
+const _rs=render;render=function(){try{spMig()}catch(e){}const r=_rs.apply(this,arguments);try{hideSp()}catch(e){}return r};
+
 VIEWS.gstat=function(){const c=C();if(!c)return '';const h=alerts(c)+charts(c);return h||'<div class="card empty">لا توجد إحصائيات بعد: أضف أعمدة الدرجات والدرجات أولا</div>'};
 </script><script src="noor-sync.js"></script>
 </body></html>
