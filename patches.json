@@ -1130,6 +1130,163 @@
      }
     ]
    }
+  },
+  {
+   "id": "fix-paper12-0812-1",
+   "ch": [
+    {
+     "c": "5.1",
+     "sh": [
+      "9a4871f6bbc311be71c76c46b4a065e04715f141009dae05461fc37cdb30840d"
+     ],
+     "k": [
+      "GRM/VCB",
+      "GRM",
+      "VCB"
+     ],
+     "v": 5,
+     "f": 3
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "8b5e6bbcdcdad1ccd379ec13a5b5da1081c4e56dee299cb8d8500a7ac2507ceb"
+     ],
+     "k": [
+      "GRM/VCB",
+      "GRM",
+      "VCB"
+     ],
+     "v": 5
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "992f850a1279b4ad683af8157d0926f52577fe9f536dc5134b8da6f464a99489"
+     ],
+     "k": [
+      "GRM/VCB",
+      "GRM",
+      "VCB"
+     ],
+     "v": 5,
+     "f": 3
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "ad75bc02d6cebd4e180be1c81e024f8b165ee3860087e619bddfcd510ff5c0bb"
+     ],
+     "k": [
+      "Writing 2",
+      "Writing2",
+      "كتابة 2"
+     ],
+     "v": 4,
+     "f": 3
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "ad75bc02d6cebd4e180be1c81e024f8b165ee3860087e619bddfcd510ff5c0bb"
+     ],
+     "k": [
+      "GRM/VCB",
+      "GRM",
+      "VCB"
+     ],
+     "v": 4
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "6363d6403a930d0569421a354a502f70458c42d455eba400b4789c1c8146e641"
+     ],
+     "k": [
+      "Short Test 1",
+      "Short1"
+     ],
+     "v": 10,
+     "f": 8
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "72be7937664953f75f976628dea3bc71fe78c877af37b9583bf1d7a8c51233ad"
+     ],
+     "k": [
+      "GRM/VCB",
+      "GRM",
+      "VCB"
+     ],
+     "v": 4
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "c728e0a5d0c24bf311afd9c133608d1928071f6a0a1f5b18387998fde1417bd1"
+     ],
+     "k": [
+      "GRM/VCB",
+      "GRM",
+      "VCB"
+     ],
+     "v": 5,
+     "f": 4
+    },
+    {
+     "c": "5.1",
+     "sh": [
+      "8f963dd302c47d2578db8587a5588e3346a5b9e3d48ffc8f5dd44289cbe11994"
+     ],
+     "k": [
+      "GRM/VCB",
+      "GRM",
+      "VCB"
+     ],
+     "v": 5,
+     "f": 3
+    },
+    {
+     "c": "5.2",
+     "sh": [
+      "f7d6e63997cad18cbb1ebca235b371adaff68a9ab8c5c47986da7fd5261a134c"
+     ],
+     "k": [
+      "Writing 2",
+      "Writing2",
+      "كتابة 2"
+     ],
+     "v": 5,
+     "f": 3
+    },
+    {
+     "c": "5.2",
+     "sh": [
+      "9a40d31729b14baef2d790ec0fcb9bc42e7b6e27e0b91f51a7681163e9e786cd"
+     ],
+     "k": [
+      "Writing 2",
+      "Writing2",
+      "كتابة 2"
+     ],
+     "v": 4,
+     "f": 3
+    },
+    {
+     "c": "5.2",
+     "sh": [
+      "6c5b3cd2de612d97f7a977b8d17ea31bdb07f00abfd7d4de9d01ebcb30fd7700"
+     ],
+     "k": [
+      "Writing 2",
+      "Writing2",
+      "كتابة 2"
+     ],
+     "v": 3,
+     "f": 2
+    }
+   ]
   }
  ]
 }
