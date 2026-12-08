@@ -54,6 +54,27 @@ var apply=function(P){
   var h3=(moved.length?'ترتيب الأعمدة مثل نور ('+moved.length+' صف)<br>':'الترتيب مطابق بالفعل<br>')+ords.join('<br>');
   var undo3=function(){moved.forEach(function(p){p.c.cols=p.orig})};
   return Promise.resolve({ok:true,html:h3,undo:moved.length?undo3:null})}
+ if(P.fill){var F=P.fill,fc=one(S.classes,function(x){return x.name},F.c);
+  if(!fc)return Promise.resolve({ok:false,html:'الصف غير واضح: '+esc(F.c)});
+  var kcols=[],kerr=null;
+  for(var ci=0;ci<F.cols.length;ci++){var kk=one(fc.cols,function(x){return x.name},F.cols[ci]);if(!kk){kerr='العمود غير واضح: '+F.cols[ci]+' | أعمدة '+fc.name+': '+fc.cols.map(function(x){return x.name}).join(' ، ');break}kcols.push(kk)}
+  if(kerr)return Promise.resolve({ok:false,html:esc(kerr)});
+  var sets=[],warns=[],nms=[];
+  return Promise.all(F.rows.map(function(rw,ri){
+   var find2=rw.sh?Promise.all(fc.students.map(function(x){return sha('classy|'+norm(x.name)).then(function(h){return{x:x,h:h}})})).then(function(a){var m=a.filter(function(y){return rw.sh.indexOf(y.h)>=0});return m.length===1?m[0].x:null}):Promise.resolve(one(fc.students,function(x){return x.name},rw.s));
+   return find2.then(function(st){
+    if(!st){warns.push('طالب غير واضح (سطر '+(ri+1)+')');return}
+    nms.push(st.name);
+    kcols.forEach(function(k,i2){var v=rw.v[i2];if(v===undefined||v===null||v==='')return;
+     v=parseFloat(v);if(isNaN(v)||v<0||(+k.max>0&&v>+k.max)){warns.push(st.name+' · '+k.name+': قيمة خارج الحد '+rw.v[i2]);return}
+     var cur=(st.g||{})[k.id];
+     if(cur!==undefined&&cur!==''&&cur!==null){if(parseFloat(cur)===v)return;warns.push(st.name+' · '+k.name+': فيه '+cur+' بالفعل (لم يتغير)');return}
+     sets.push({st:st,k:k,v:v})})})})).then(function(){
+   sets.forEach(function(p){p.st.g=p.st.g||{};p.st.g[p.k.id]=p.v});
+   var byS={};sets.forEach(function(p){(byS[p.st.name]=byS[p.st.name]||[]).push(p.k.name+'='+p.v)});
+   var h4='رصد Spelling '+esc(fc.name)+': اتسجلت '+sets.length+' درجة لـ '+Object.keys(byS).length+' طالب'+(warns.length?'<br><small style="font-weight:400">تنبيهات: '+warns.map(esc).join(' ، ')+'</small>':'');
+   var undo4=function(){sets.forEach(function(p){delete p.st.g[p.k.id]})};
+   return{ok:true,html:h4,undo:sets.length?undo4:null}})}
  var plan=[],err='';
  return Promise.all((P.ch||[]).map(function(ch){
   var c=one(S.classes,function(x){return x.name},ch.c);if(!c){err=err||'الصف غير واضح: '+ch.c;return}
