@@ -15,7 +15,7 @@ var _cls=VIEWS.cls,_tt=VIEWS.tt,_seat=VIEWS.seat,_pts=VIEWS.pts,_skl=VIEWS.skl,_
 VIEWS.cls=function(){var s=SUB.cls||0;return sbar('cls',['🏫 الفصول','🗓 الجدول','🪑 المقاعد'])+(s===1?_tt():s===2?_seat():_cls())};
 VIEWS.pts=function(){var s=SUB.pts||0;return sbar('pts',['⭐ النقاط','🎯 المهارات'])+(s===1?_skl():_pts())};
 VIEWS.rank=function(){var s=SUB.rk||0;return sbar('rk',['🏅 الترتيب','📊 الإحصائيات'])+(s===1?(_stats?_stats():''):_rank())};
-var _tools=VIEWS.tools;VIEWS.tools=function(){var r=document.body.classList.contains('rail');return '<div class="card"><h2>شكل الواجهة</h2><div class="row"><button class="'+(r?'':'sec')+'" onclick="setNav(\'r\')">القائمة: جانبية يمين</button><button class="'+(r?'sec':'')+'" onclick="setNav(\'b\')">القائمة: شريط سفلي</button></div></div>'+_tools()};
+hsPick=function(){var r=document.body.classList.contains('rail');return '<div class="card"><h2>شكل الواجهة</h2><div class="row"><button class="'+(r?'':'sec')+'" onclick="setNav(\'r\')">القائمة: جانبية يمين</button><button class="'+(r?'sec':'')+'" onclick="setNav(\'b\')">القائمة: شريط سفلي</button></div></div>'};
 var _go=go;
 go=function(t){
  if(t==='tt'){SUB.cls=1;t='cls'}else if(t==='seat'){SUB.cls=2;t='cls'}
@@ -32,10 +32,10 @@ VIEWS.home=function(){
  var ab=0;cs.forEach(function(c){c.students.forEach(function(s){if(s.att&&s.att[t]==='a')ab++})});
  var cards='<div style="display:flex;gap:8px;flex-wrap:wrap">'+cs.map(function(c){var p=0,g=['—'];try{p=clsAvg(c);g=gChip(p)}catch(e){}
   return '<button class="sec" style="flex:1;min-width:70px;padding:10px 4px;text-align:center" onclick="cur=\''+c.id+'\';save();go(\'students\')"><div style="font-size:26px;font-weight:900">'+E(c.name)+'</div><div style="font-size:18px">'+c.students.length+' طالب</div><div style="font-size:20px;font-weight:800">'+p+'% <small>'+E(g[0])+'</small></div></button>'}).join('')+'</div>';
- var A=all5(),top=A.slice().sort(function(a,b){return b.v-a.v}).slice(0,5),low=A.slice().sort(function(a,b){return a.v-b.v}).slice(0,10);
+ var A=all5(),top=A.slice().sort(function(a,b){return b.v-a.v}).slice(0,5),low=A.slice().sort(function(a,b){return a.v-b.v}).slice(0,5);
  var html='<div class="card"><h2>🏫 فصولي <small class="muted" style="font-size:16px">'+cs.length+' فصول · '+n+' طالب</small></h2>'+cards+'<div style="margin-top:10px"><button class="sec sm" onclick="go(\'att\')">غائب اليوم: '+ab+'</button></div></div>';
  html+='<div class="card"><h2>🥇 أعلى 5 طلاب (الصف الخامس)</h2>'+(top.length?rows(top,'#4ade80'):'<p class="muted">لا توجد درجات بعد</p>')+'</div>';
- html+='<div class="card"><h2>🔔 أقل 10 يحتاجون متابعة (الصف الخامس)</h2>'+(low.length?rows(low,'#ff8a80'):'<p class="muted">لا توجد درجات بعد</p>')+'</div>';
+ html+='<div class="card"><h2>🔔 أقل 5 طلاب (الصف الخامس)</h2>'+(low.length?rows(low,'#ff8a80'):'<p class="muted">لا توجد درجات بعد</p>')+'</div>';
  return (window.__syncLost?'<div class="syncwarn"><span>⚠ انتهت جلسة المزامنة على هذا الجهاز. بياناتك محفوظة هنا.</span><button class="ok" onclick="syncStart()">🔐 سجّل الدخول للمزامنة</button></div>':'')+html};
 /* ---- absence list (query only; attendance is taken inside the lesson) ---- */
 window.absFilter=function(v){v=(v||'').trim();document.querySelectorAll('#main .arow').forEach(function(r){r.style.display=(!v||r.dataset.n.indexOf(v)>=0)?'':'none'})};
