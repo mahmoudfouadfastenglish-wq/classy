@@ -22,14 +22,47 @@ var apply=function(P){
     if(used[norm(hit)]&&norm(k.name)!==norm(hit)){keep.push(c.name+': '+k.name+' (الاسم '+hit+' موجود)');return}
     used[norm(hit)]=1;chg.push({k:k,c:c,o:k.name,n:hit});k.name=hit})});
   return Promise.resolve({ok:true,html:(chg.length?'تغيير أسماء الأعمدة ('+chg.length+')<br>'+chg.map(function(p){return esc(p.c.name)+': '+esc(p.o)+' ← <b>'+esc(p.n)+'</b>'}).join('<br>'):'لا يوجد عمود يحتاج تغيير')+(keep.length?'<br><small style="font-weight:400">بدون تغيير: '+keep.map(esc).join(' ، ')+'</small>':''),undo:function(){chg.forEach(function(p){p.k.name=p.o})}})}
+ if(P.addsp){var A=P.addsp,cls2=S.classes.filter(function(c){return norm(c.name).indexOf(norm(A.match||''))===0});
+  if(!cls2.length)return Promise.resolve({ok:false,html:'لا توجد صفوف تبدأ بـ '+esc(A.match)});
+  var added=[],skipped=[],byCls={};
+  cls2.forEach(function(c){
+   var tpl=null;for(var i=c.cols.length-1;i>=0;i--){if(c.cols[i].sp){tpl=c.cols[i];break}}
+   for(var n=A.from;n<=A.to;n++){
+    var nm='Sp'+n,rx=new RegExp('^sp ?'+n+'$');
+    var ex=c.cols.filter(function(k){return rx.test(norm(k.name))});
+    if(ex.length){skipped.push(c.name+': '+ex[0].name);continue}
+    var k={id:'k'+Math.random().toString(36).slice(2,10),name:nm,max:tpl?(+tpl.max||10):10,sp:1};
+    if(tpl&&tpl.w!==undefined&&tpl.w!==null&&tpl.w!=='')k.w=tpl.w;
+    c.cols.push(k);added.push({c:c,k:k});(byCls[c.name]=byCls[c.name]||[]).push(nm)}});
+  var h=added.length?'أعمدة Spelling جديدة ('+added.length+')<br>'+Object.keys(byCls).map(function(n){return esc(n)+': '+byCls[n].join(' ، ')}).join('<br>'):'لا يوجد ما يضاف';
+  if(skipped.length)h+='<br><small style="font-weight:400">موجودة مسبقا: '+skipped.map(esc).join(' ، ')+'</small>';
+  var undo=function(){added.forEach(function(p){p.c.cols=p.c.cols.filter(function(x){return x!==p.k});p.c.students.forEach(function(st){if(st.g)delete st.g[p.k.id]})})};
+  return Promise.resolve({ok:true,html:h,undo:added.length?undo:null})}
+ if(P.order){var O=P.order,cls3=S.classes.filter(function(c){return norm(c.name).indexOf(norm(O.match||''))===0});
+  if(!cls3.length)return Promise.resolve({ok:false,html:'لا توجد صفوف تبدأ بـ '+esc(O.match)});
+  var moved=[],ords=[];
+  cls3.forEach(function(c){
+   var orig=c.cols.slice();
+   var posOf=function(k){var n=norm(k.name);for(var i=0;i<O.list.length;i++){if(norm(O.list[i])===n)return i}return -1};
+   var inList=orig.filter(function(k){return !k.sp&&posOf(k)>=0}).sort(function(a,b){var d=posOf(a)-posOf(b);return d?d:orig.indexOf(a)-orig.indexOf(b)});
+   var rest=orig.filter(function(k){return !k.sp&&posOf(k)<0});
+   var sps=orig.filter(function(k){return k.sp});
+   var fin=inList.concat(rest).concat(sps);
+   if(fin.some(function(k,i){return k!==orig[i]}))moved.push({c:c,orig:orig});
+   c.cols=fin;
+   ords.push(esc(c.name)+': '+fin.map(function(k){return esc(k.name)}).join(' · '))});
+  var h3=(moved.length?'ترتيب الأعمدة مثل نور ('+moved.length+' صف)<br>':'الترتيب مطابق بالفعل<br>')+ords.join('<br>');
+  var undo3=function(){moved.forEach(function(p){p.c.cols=p.orig})};
+  return Promise.resolve({ok:true,html:h3,undo:moved.length?undo3:null})}
  var plan=[],err='';
  return Promise.all((P.ch||[]).map(function(ch){
   var c=one(S.classes,function(x){return x.name},ch.c);if(!c){err=err||'الصف غير واضح: '+ch.c;return}
   var find=ch.sh?Promise.all(c.students.map(function(x){return sha('classy|'+norm(x.name)).then(function(h){return{x:x,h:h}})})).then(function(a){var m=a.filter(function(y){return ch.sh.indexOf(y.h)>=0});return m.length===1?m[0].x:null}):Promise.resolve(one(c.students,function(x){return x.name},ch.s));
-  return find.then(function(s){if(!s){err=err||'الطالب غير واضح في '+c.name;return}
+  return find.then(function(s){if(!s){err=err||'الطالب غير واضح في '+c.name+' | طلاب الصف: '+c.students.map(function(x){return x.name}).join(' ، ');return}
    var k=one(c.cols,function(x){return x.name},ch.k);if(!k){err=err||'العمود غير واضح: '+[].concat(ch.k).join('/')+' | أعمدة الصف '+c.name+': '+c.cols.map(function(x){return x.name+(x.sp?' (Spelling)':'')+' /'+x.max}).join(' ، ');return}
    var cur=(s.g||{})[k.id],v=parseFloat(ch.v);
    if(isNaN(v)||v<0||(+k.max>0&&v>+k.max)){err=err||'القيمة خارج الحد: '+ch.v+' / '+k.max;return}
+   if(cur!==undefined&&cur!==''&&parseFloat(cur)===v){plan.push({s:s,k:k,c:c,prev:cur,v:v,same:1});return}
    if(ch.f!==undefined&&cur!==undefined&&cur!==''&&parseFloat(cur)!==parseFloat(ch.f)){err=err||('الدرجة الحالية ('+cur+') غير المتوقعة ('+ch.f+') لـ '+s.name+' · '+k.name+'. لم أغير شيئا.');return}
    plan.push({s:s,k:k,c:c,prev:cur,v:v})})})).then(function(){
   if(err)return{ok:false,html:esc(err)};
