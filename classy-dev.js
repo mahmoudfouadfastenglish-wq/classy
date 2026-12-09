@@ -47,7 +47,7 @@ function devSummary(){
   (P.length?P.slice(0,8).map(function(x){return '<div class="row" style="justify-content:space-between;border-bottom:1px solid #ffffff22;padding:6px 2px"><span style="font-size:19px">'+E(x.name)+'</span><b style="font-size:20px;color:'+(x.v>=0?'#4ade80':'#ff8a80')+'">'+(x.v>0?'+':'')+x.v+'</b></div>'}).join(''):'<div class="muted">لم تُسجل نقاط اليوم بعد.</div>')+'</div>';
  if(T.length)h+='<div class="card"><h2>⏱ مهام الحصة</h2><p style="margin:0">'+T.map(E).join(' · ')+'</p></div>';
  h+='<div class="card"><h2>📝 ملاحظة الحصة (اختياري)</h2><textarea id="dev_note" style="width:100%;min-height:70px" placeholder="مثال: شرحنا الوحدة 4 درس 2، ونفذنا نشاط عمل ثنائي">'+(saved&&saved.note?E(saved.note):'')+'</textarea>'+
-  '<div class="row" style="margin-top:8px"><button class="ok" onclick="devSaveLog()">💾 حفظ في سجل الحصص</button><button class="sec" onclick="devCopySum()">📋 نسخ</button><button class="sec" onclick="devWASum()">💬 واتساب</button><button class="bad" onclick="closeTool()">إغلاق</button></div>'+
+  '<div class="row" style="margin-top:8px"><button class="ok" onclick="devSaveLog()">💾 حفظ في سجل الحصص</button><button class="sec" onclick="devOpenLogs()">📋 فتح السجل</button><button class="sec" onclick="devCopySum()">📋 نسخ</button><button class="sec" onclick="devWASum()">💬 واتساب</button><button class="bad" onclick="closeTool()">إغلاق</button></div>'+
   (saved?'<p class="muted" style="margin:8px 0 0">هذه الحصة محفوظة بالفعل في السجل. الحفظ مرة أخرى يحدّثها.</p>':'')+'</div>';
  toolShell('📋 ملخص الحصة — '+c.name,h)}
 
@@ -104,7 +104,9 @@ function devCsvAll(){var c=C(),L=(S.logs||[]).filter(function(x){return x.cid===
 function devPrintAll(){var c=C(),L=(S.logs||[]).filter(function(x){return x.cid===c.id}).sort(function(a,b){return a.d.localeCompare(b.d)});if(!L.length)return toast('لا حصص محفوظة');
  var rows=L.map(function(x){return '<tr><td>'+E(x.d)+'</td><td>'+(x.p||0)+'</td><td>'+(x.a||0)+'</td><td>'+(x.l||0)+'</td><td>'+((x.pts||0)>0?'+':'')+(x.pts||0)+'</td><td>'+E((x.abs||[]).join('، '))+'</td><td>'+E((x.tasks||[]).join(' · '))+'</td><td>'+E(x.note||'')+'</td></tr>'}).join('');
  prnOpen('<div style="text-align:center;margin-bottom:10px"><h2 style="margin:0">سجل الحصص — '+E(c.name)+'</h2><div>'+(S.teacher?E(S.teacher)+' · ':'')+E(dateAr())+'</div></div><table class="tb" style="width:100%;border-collapse:collapse"><tr><th>التاريخ</th><th>حاضر</th><th>غائب</th><th>متأخر</th><th>النقاط</th><th>الغائبون</th><th>المهام</th><th>ملاحظة</th></tr>'+rows+'</table>')}
-window.devSummary=devSummary;window.devSaveLog=devSaveLog;window.devCopySum=devCopySum;window.devWASum=devWASum;window.devCopyOne=devCopyOne;window.devDelLog=devDelLog;window.devCopyAll=devCopyAll;window.devCsvAll=devCsvAll;window.devPrintAll=devPrintAll;
+window.devSummary=devSummary;window.devSaveLog=devSaveLog;window.devCopySum=devCopySum;window.devWASum=devWASum;
+function devOpenLogs(){closeTool();go('logs')}
+window.devOpenLogs=devOpenLogs;window.devCopyOne=devCopyOne;window.devDelLog=devDelLog;window.devCopyAll=devCopyAll;window.devCsvAll=devCsvAll;window.devPrintAll=devPrintAll;
 
 /* ---------- 5) quick student card (inside the lesson) ---------- */
 function devCard(id){
