@@ -32,7 +32,7 @@ const sty=document.createElement('style');sty.textContent=css;document.head.appe
 function perCol(c,s){const out=[];((c&&c.cols)||[]).forEach(k=>{if(!(+k.max>0)||k.sp)return;const v=(s.g||{})[k.id];if(v===''||v==null||isNaN(parseFloat(v)))return;const pct=Math.round(parseFloat(v)/k.max*100);const vals=((c.students)||[]).map(x=>{const y=(x.g||{})[k.id];return (y===''||y==null||isNaN(parseFloat(y)))?null:parseFloat(y)/k.max*100}).filter(x=>x!=null);const avg=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;out.push({name:k.name,pct,avg,gap:avg==null?0:pct-avg})});return out}
 function repData(c,s){
   const ov=wScore(c,s),p=pctOf(c,s),score=(ov==null?p:ov);
-  const lv=gChip(score)[0],cols=perCol(c,s);
+  const lvRaw=gChip(score)[0],lv=(lvRaw==='ضعيف'?'يحتاج متابعة':lvRaw),cols=perCol(c,s);
   const up=cols.filter(x=>x.gap>=5).sort((a,b)=>b.gap-a.gap).slice(0,3);
   const dn=cols.filter(x=>x.gap<=-8).sort((a,b)=>a.gap-b.gap).slice(0,3);
   const a=attStats(s),att=attPct(s);let tr={k:'n'};try{tr=trendOf(s)||tr}catch(e){}
@@ -53,11 +53,11 @@ function repTxt(d){
   return L.join('\n');
 }
 function cardHTML(d){
-  const li=arr=>arr.length?arr.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>لا يوجد</li>';
+  const li=(arr,fb)=>arr.length?arr.map(x=>`<li>${esc(x)}</li>`).join(''):`<li>${esc(fb)}</li>`;
   return `<div class="prCard"><p class="prNm">${esc(d.name)}</p><div class="prMut">${esc(d.cls)} · ${esc(d.date)}</div>
   <div class="prGrid"><div class="prSt"><b>${esc(d.lv)}</b><span>المستوى</span></div><div class="prSt"><b>${d.score}%</b><span>النسبة</span></div><div class="prSt"><b>${d.pts}</b><span>النقاط</span></div><div class="prSt"><b>${d.rank} من ${d.n}</b><span>الترتيب</span></div><div class="prSt"><b>${d.att}%</b><span>الحضور</span></div></div>
-  <div class="prSec"><h3>✅ نقاط القوة والتحسن</h3><ul>${li(d.ups)}</ul></div>
-  <div class="prSec bad"><h3>🎯 يحتاج دعما في</h3><ul>${li(d.dns)}</ul></div>
+  <div class="prSec"><h3>✅ نقاط القوة والتحسن</h3><ul>${li(d.ups,'مستواه ثابت في كل البنود، وننتظر منه دفعة أكبر')}</ul></div>
+  <div class="prSec bad"><h3>🎯 يحتاج دعما في</h3><ul>${li(d.dns,'لا يوجد بند يحتاج دعما إضافيا هذه الفترة')}</ul></div>
   ${d.note?`<p class="prNote"><b>ملاحظة المعلم:</b> ${esc(d.note)}</p>`:''}
   <div class="prSign">${esc(d.teacher||'Mr. Mahmoud Fouad')}</div></div>`;
 }
