@@ -50,3 +50,17 @@ VIEWS.home=function(){var h=_h();try{var re=/<div class="card"><h2>🥇 أعلى
 VIEWS.home.__g5=1;
 }catch(e){}
 })();
+
+/* nav: in the phone bottom bar keep every menu visible in one scrollable row, and keep the active item in view */
+(function(){try{
+var css='nav.nball{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;box-shadow:inset 18px 0 14px -12px #000c}nav.nball::-webkit-scrollbar{display:none}nav.nball>button{flex:0 0 auto!important;padding:6px 10px!important}nav.nball>button.mx{display:flex!important}';
+var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
+function fx(){var nav=document.getElementById('nav');if(!nav)return;
+if(document.body.classList.contains('rail')){nav.classList.remove('nball');return}
+nav.classList.add('nball');
+var a=nav.querySelector('button.on');
+if(a&&a.scrollIntoView){try{a.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}}
+fx();setInterval(fx,1500);addEventListener('resize',fx);
+document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('#nav button'))setTimeout(fx,60)},true);
+var n=document.getElementById('nav');if(n&&window.MutationObserver)new MutationObserver(fx).observe(n,{childList:true});
+}catch(e){}})();
