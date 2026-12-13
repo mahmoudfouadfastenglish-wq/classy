@@ -134,6 +134,48 @@ try{
  go=function(t){try{if(t==='grades')SUB.skl=0}catch(e){}return _go.apply(this,arguments)};
 }catch(e){}
 
+/* ---------- 6) Noor sync notice: a thin line under the header, with a clear مزامنة button ---------- */
+/* Same message text as before, same click action. Only its place and shape change: it used to be a
+   fixed bar over the content. Nothing here touches student data. */
+(function(){
+var strip=null,hiddenEl=null;
+function css(){
+ if(document.getElementById('clns-css'))return;
+ var st=document.createElement('style');st.id='clns-css';
+ st.textContent='#noorstrip{display:flex;align-items:center;gap:10px;padding:5px 12px;background:#3a3210;color:#ffd43b;border-bottom:1px solid #e0b400;font:700 13.5px/1.35 Almarai,system-ui,sans-serif;direction:rtl;box-sizing:border-box;max-width:100%}'
+ +'#noorstrip .nstx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ +'#noorstrip .nsb{flex:none;background:#ffd43b;color:#14202e;border:0;border-radius:8px;padding:5px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}'
+ +'#noorstrip .nsb:hover{background:#ffe066}'
+ +'@media(max-width:699px){#noorstrip{padding:4px 8px;font-size:12.5px;gap:6px}#noorstrip .nstx{white-space:normal;max-height:2.7em}}';
+ (document.head||document.documentElement).appendChild(st);
+}
+function sync(){
+ try{
+  var el=document.getElementById('noorbn');
+  if(!el){if(strip)strip.style.display='none';return}
+  css();
+  var hd=document.querySelector('header');
+  if(!strip){
+   strip=document.createElement('div');strip.id='noorstrip';
+   strip.innerHTML='<span class="nstx"></span><button type="button" class="nsb">\ud83d\udd04 مزامنة</button>';
+   if(hd&&hd.parentNode)hd.parentNode.insertBefore(strip,hd.nextSibling);
+   else document.body.insertBefore(strip,document.body.firstChild);
+  }
+  strip.style.display='flex';
+  var tx=strip.querySelector('.nstx');
+  var txt=el.textContent||'';
+  if(tx.textContent!==txt)tx.textContent=txt;
+  strip.title=txt;
+  var b=strip.querySelector('.nsb');
+  b.onclick=function(e){try{e.preventDefault();e.stopPropagation()}catch(_){};var h=el.onclick;if(h)try{h.call(el,e)}catch(_){}};
+  if(hiddenEl!==el){el.style.display='none';hiddenEl=el}
+ }catch(e){}
+}
+try{new MutationObserver(function(){sync()}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+setInterval(sync,800);
+sync();
+})();
+
 /* first paint */
 try{render()}catch(e){}
 }catch(e){try{console.error('classy-ui',e)}catch(_){}}
