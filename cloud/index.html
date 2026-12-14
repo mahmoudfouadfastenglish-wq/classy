@@ -1,6 +1,17 @@
 <!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Classy cloud test</title></head><body>
 <script>
 (function(){
+try{
+  var real=window.localStorage;
+  var map=function(k){return k==='teacher-book-v1'?'cloudtest-teacher-book-v1':(k==='classy-snaps-v1'?'cloudtest-snaps-v1':k)};
+  var shim={getItem:function(k){return real.getItem(map(k))},
+            setItem:function(k,v){return real.setItem(map(k),v)},
+            removeItem:function(k){return real.removeItem(map(k))},
+            clear:function(){},
+            key:function(i){return real.key(i)},
+            get length(){return real.length}};
+  Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return shim}});
+}catch(e){}
 fetch('../index.html').then(function(r){return r.text()}).then(function(t){
   t=t.replace(/(src|href)="(?!https:|data:|\/|#)([^"]*)"/g,'$1="../$2"');
   var tag='<script src="../app-2.js"></'+'script>';
