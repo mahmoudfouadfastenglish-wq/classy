@@ -1,0 +1,13 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Classy cloud test</title></head><body>
+<script>
+(function(){
+fetch('../index.html').then(function(r){return r.text()}).then(function(t){
+  t=t.replace(/(src|href)="(?!https:|data:|\/|#)([^"]*)"/g,'$1="../$2"');
+  var tag='<script src="../app-2.js"></'+'script>';
+  var add='<script src="classy-cloud.js"></'+'script>';
+  t=t.replace(tag,tag+add);
+  document.open();document.write(t);document.close();
+}).catch(function(e){document.body.textContent='load error: '+e});
+})();
+</script>
+</body></html>
