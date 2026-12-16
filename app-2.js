@@ -101,7 +101,7 @@ function firstRun(){if(S.teacher||DEMO)return;const o=document.createElement('di
 /* install + sw */
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display=''});
 function doInstall(){dp&&dp.prompt()}
-const VER='v45 - 2026-12-16 10:53';
+const VER='v46 - 2026-12-16 11:15';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!DEMO){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl||sessionStorage.getItem('cl-rl')===VER)return;rl=true;try{sessionStorage.setItem('cl-rl',VER)}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 if(DEMO){const nm=['أحمد علي','سارة محمد','يوسف خالد','مريم حسن','عمر سعيد','ليلى ناصر','حمزة صالح','نور أحمد'];const c={id:'d1',name:'5/1 (عرض تجريبي)',students:nm.map(mkStudent),cols:[{id:'a',name:'تقييم الحصة',max:10},{id:'b',name:'مشاركة',max:5},{id:'c',name:'سلوك',max:5}],notes:''};c.students.forEach((s,i)=>{s.g={a:6+i%5,b:3+i%3,c:2+i%4};s.pts=i*3;s.att[today()]=['p','p','a','p','l','p','e','p'][i];s.att['2026-12-01']=i%4==1?'a':'p';if(i==2){s.att['2026-12-02']='a';s.att['2026-12-03']='a'}});c.students[1].note='متميزة في المشاركة';c.teams=[{id:'t1',name:'الصقور',color:'#c0392b',pts:12},{id:'t2',name:'النمور',color:'#1d4e89',pts:9}];S={v:1,teacher:'أ. تجريبي',classes:[c],tt:{'0_1':'5/1','0_2':'5/2','1_3':'5/1'},cur:'d1'};cur='d1';const q=new URLSearchParams(location.search);window.HS=+q.get('hs')||0;tab=q.get('tab')||'home';if(q.get('lesson'))setTimeout(lesson,50)}
 
