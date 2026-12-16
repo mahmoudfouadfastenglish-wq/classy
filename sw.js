@@ -1,10 +1,10 @@
-// Classy service worker — v12 (2026-12-14).
+// Classy service worker — v13 (2026-12-16).
 // Network-first everywhere. Only same-origin, status-200, non-redirected responses
 // are cached (Cloudflare answers *.html with a 308 to the clean path; a cached
 // redirect served to a navigation is what breaks the app with ERR_FAILED).
 // A cached copy is used only when the network fails, and a cached document is
 // rebuilt before it is handed to a navigation.
-const C = 'classy-v12-2026-12-14';
+const C = 'classy-v13-2026-12-16';
 const F = ['./', './styles.css', './app-1.js', './app-2.js', './app-3.js', './app-4.js',
   './parent-report.js', './classy-dev.js', './classy-ui.js', './manifest.json', './icon.svg'];
 const OFFLINE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +

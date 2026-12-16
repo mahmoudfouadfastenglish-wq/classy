@@ -262,6 +262,57 @@ async function run(){
 setTimeout(run,1800);
 })();
 
+/* v52: id-keyed, idempotent Grade 5 correction. No student names or raw IDs are stored here. */
+(function(){
+var FIXES=[{"h":"dd1dc5b30032b372bf0e808486425d244e9cc47aee2e3805976e0b2af7c61455","from":2,"to":4},{"h":"b9d57684a7292b833f7fb61edc2d745abff997aa3e3d6c7ae99beeef4775590e","from":5,"to":4}],BUSY=false,LAST='',LOGGED=false;
+function hex(buf){return Array.from(new Uint8Array(buf),function(x){return x.toString(16).padStart(2,'0')}).join('')}
+async function applyGradeFix(){
+ if(BUSY||typeof S==='undefined'||!S||!Array.isArray(S.classes)||typeof save!=='function')return;
+ if(typeof DEMO!=='undefined'&&DEMO)return;
+ var cls=(S.classes||[]).filter(function(c){return String(c.name||'').trim()==='5.1'});
+ if(cls.length!==1)return;
+ var c=cls[0],cols=(c.cols||[]).filter(function(k){return String(k.name||'').trim().toLowerCase()==='presentation'});
+ if(cols.length!==1)return;
+ var col=cols[0],found=[];
+ try{
+  for(var i=0;i<(c.students||[]).length;i++){
+   var s=c.students[i];if(!s||s.id==null)continue;
+   var raw=String(c.id)+'|'+String(s.id)+'|'+String(col.id);
+   var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+   var h=hex(d),fix=FIXES.find(function(x){return x.h===h});
+   if(fix)found.push({s:s,k:col,fix:fix});
+  }
+ }catch(e){return}
+ if(found.length!==2||new Set(found.map(function(x){return x.fix.h})).size!==2)return;
+ found.sort(function(a,b){return a.fix.h.localeCompare(b.fix.h)});
+ var values=found.map(function(x){var v=x.s.g&&x.s.g[x.k.id];return v===undefined||v===null||v===''?NaN:Number(v)});
+ var sig=values.map(function(v){return Number.isFinite(v)?String(v):'x'}).join('|');
+ if(sig===LAST)return;
+ if(found.some(function(x,i){return values[i]!==x.fix.from&&values[i]!==x.fix.to})){LAST=sig;return}
+ var changed=found.filter(function(x,i){return values[i]!==x.fix.to});
+ if(!changed.length){LAST=sig;return}
+ BUSY=true;
+ try{
+  try{if(typeof snapNow==='function')snapNow('before grade correction')}catch(e){}
+  changed.forEach(function(x){x.s.g=x.s.g||{};x.s.g[x.k.id]=x.fix.to});
+  save();
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('teacher-book-v1')||'null')}catch(e){}
+  var ok=!!saved&&Array.isArray(saved.classes)&&found.every(function(x){
+   var cc=saved.classes.find(function(q){return q.id===c.id});
+   var ss=cc&&(cc.students||[]).find(function(q){return q.id===x.s.id});
+   return !!ss&&Number(ss.g&&ss.g[x.k.id])===x.fix.to;
+  });
+  if(!ok){LAST='';return}
+  LAST=found.map(function(x){return String(x.fix.to)}).join('|');
+  if(!LOGGED){console.info('Classy: approved grade correction applied (2 cells)');LOGGED=true}
+  try{render()}catch(e){}
+ }finally{BUSY=false}
+}
+var baseRender=render;
+render=function(){var result=baseRender.apply(this,arguments);setTimeout(applyGradeFix,0);return result};
+setTimeout(applyGradeFix,2300);
+})();
+
 /* first paint */
 try{render()}catch(e){}
 }catch(e){try{console.error('classy-ui',e)}catch(_){}}
