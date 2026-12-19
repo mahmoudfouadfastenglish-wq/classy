@@ -1,3 +1,6 @@
+/* once-guard v1: a one-time fix must not re-run on a new device. The flag travels with the data (S.fl) and is also kept in localStorage. */
+function onceDone(k){try{if(localStorage.getItem(k))return true}catch(e){}try{var e2=S&&S.fl&&S.fl['flag|'+k];return !!(e2&&e2[0])}catch(e){return false}}
+function onceMark(k){try{localStorage.setItem(k,'1')}catch(e){}try{if(S&&S.fl)S.fl['flag|'+k]=[1,Date.now()]}catch(e){}}
 const NSV='45';
 /* Noor points auto-load for Classy. Data file noor.enc is encrypted (ECDH P-256 + AES-GCM); only the private key on the teacher's own device can read it. */
 (function(){
@@ -106,7 +109,7 @@ const x=apply(D);banner('✅ نقاط نور '+D.read+': تمت مطابقة '+x
 const go=()=>{setTimeout(run,300);setTimeout(run,5000);setTimeout(run,15000)};if(document.readyState==='complete')go();else addEventListener('load',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
 
 /* v22 one-time: Writing 2 redo raises for class 5.3, keep the higher mark. User instruction 2026-12-06. Only the W2 column in 5.3 is touched; ambiguous or missing names are skipped and recorded. */
-try{if(!localStorage.getItem('w2-fix-2026-12')){
+try{if(!onceDone('w2-fix-2026-12')){
 const R=[['إبراهيم راشد الناصري',1],['الحسن علي المقرشي',3],['المعتز حميد المقرشي',2],['الوليد هلال الحاتمي',5],['راشد أمجد الحاتمي',1],['سعيد حميد المقرشي',2],['سليمان سعيد المقرشي',1],['علي محسن المعمري',5],['فارس ناصر المعمري',1],['فراس أحمد الحاتمي',5]];
 const rep={t:Date.now(),applied:[],kept:[],missing:[],col:null,cls:null,err:null};
 const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)==='5.3');
@@ -122,14 +125,14 @@ else{rep.cls=cls.name;
    s.g=s.g||{};const old=parseFloat(s.g[col.id]);
    if(!isNaN(old)&&old>=v){rep.kept.push([nm0,old]);return}
    s.g[col.id]=v;rep.applied.push([nm0,isNaN(old)?null:old,v])});
-  try{localStorage.setItem('w2-fix-2026-12','1')}catch(e){}
+  try{onceMark('w2-fix-2026-12')}catch(e){}
   try{save()}catch(e){}
   try{banner('✅ Writing 2 (5.3): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
  }}
 try{localStorage.setItem('w2-fix-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 /* v36 one-time: make sure every grade column used by the December fixes exists (create only when missing). User instruction 2026-12-06. */
-try{if(!localStorage.getItem('cols-ensure-2026-12-06b')){
+try{if(!onceDone('cols-ensure-2026-12-06b')){
 const NEED=[['5.1','W2',5,/^\s*w\s*2\s*$|writing[^0-9]*2/i],['5.1','Interaction',10,/inter/i],
 ['5.2','Grm/Voc',5,/voc|gram/i],['5.2','Presentation',5,/pres/i],
 ['5.3','Reading',10,/read/i],['5.3','Grm/Voc',5,/voc|gram/i],['5.3','ST1',10,/^\s*st\s*1\s*$/i],['5.3','ST2',10,/^\s*st\s*2\s*$/i],['5.3','Presentation',5,/pres/i],['5.3','Interaction',10,/inter/i],['5.3','W1',5,/^\s*w\s*1\s*$|writing[^0-9]*1/i],['5.3','W2',5,/^\s*w\s*2\s*$|writing[^0-9]*2/i]];
@@ -142,13 +145,13 @@ NEED.forEach((n,i)=>{
  if(!col){col={id:'pp36'+i,name:n[1],max:n[2]};cls.cols.push(col);rep.created.push(n[0]+' '+n[1])}
  else rep.found.push(n[0]+' '+String(col.name));
 });
-try{localStorage.setItem('cols-ensure-2026-12-06b','1')}catch(e){}
+try{onceMark('cols-ensure-2026-12-06b')}catch(e){}
 try{save()}catch(e){}
 try{localStorage.setItem('cols-ensure-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
 /* v33 one-time: Writing 2 redo raises for class 5.1, keep the higher mark. User instruction 2026-12-06. Only the W2 column in 5.1 is touched; ambiguous or missing names are skipped and recorded. */
-try{if(!localStorage.getItem('w2-fix-2026-12-51')){
+try{if(!onceDone('w2-fix-2026-12-51')){
 const R=[['أحمد حمد النيري',2],['أنس حمود المعمري',1],['حمد هزاع المعمري',5],['هزاع سعيد الحاتمي',4]];
 const rep={t:Date.now(),applied:[],kept:[],missing:[],col:null,cls:null,err:null};
 const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)==='5.1');
@@ -164,7 +167,7 @@ else{rep.cls=cls.name;
    s.g=s.g||{};const old=parseFloat(s.g[col.id]);
    if(!isNaN(old)&&old>=v){rep.kept.push([nm0,old]);return}
    s.g[col.id]=v;rep.applied.push([nm0,isNaN(old)?null:old,v])});
-  try{localStorage.setItem('w2-fix-2026-12-51','1')}catch(e){}
+  try{onceMark('w2-fix-2026-12-51')}catch(e){}
   try{save()}catch(e){}
   try{banner('✅ Writing 2 (5.1): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
  }}
@@ -173,7 +176,7 @@ try{localStorage.setItem('w2-fix-51-report',JSON.stringify(rep))}catch(e){}
 
 
 /* v34 one-time: Grammar/Vocabulary redo raise for class 5.2 (roster #21), keep the higher mark. User instruction 2026-12-06. Only the Grm/Voc column in 5.2 is touched. */
-try{if(!localStorage.getItem('gv-fix-2026-12-52')){
+try{if(!onceDone('gv-fix-2026-12-52')){
 const R=[['علي جمعه مصبح خليفه الحاتمي',5]];
 const rep={t:Date.now(),applied:[],kept:[],missing:[],col:null,cls:null,err:null};
 const cls=(S.classes||[]).find(c=>{if(String(c.id).startsWith('noor-5-'))return false;if(secOf(c)==='5.2')return true;return /خامس/.test(String(c.name||''))&&String(c.name).includes('2')});
@@ -189,7 +192,7 @@ else{rep.cls=cls.name;
    s.g=s.g||{};const old=parseFloat(s.g[col.id]);
    if(!isNaN(old)&&old>=v){rep.kept.push([nm0,old]);return}
    s.g[col.id]=v;rep.applied.push([nm0,isNaN(old)?null:old,v])});
-  try{localStorage.setItem('gv-fix-2026-12-52','1')}catch(e){}
+  try{onceMark('gv-fix-2026-12-52')}catch(e){}
   try{save()}catch(e){}
   try{banner('✅ Grm/Voc (5.2): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
  }}
@@ -198,7 +201,7 @@ try{localStorage.setItem('gv-fix-52-report',JSON.stringify(rep))}catch(e){}
 
 
 /* v35 one-time: Reading redo raise for class 5.3 (roster #22), keep the higher mark. User instruction 2026-12-06. Only the Reading column in 5.3 is touched. */
-try{if(!localStorage.getItem('rd-fix-2026-12-53')){
+try{if(!onceDone('rd-fix-2026-12-53')){
 const R=[['فراس أحمد عبدالله راشد الحاتمي',9]];
 const rep={t:Date.now(),applied:[],kept:[],missing:[],col:null,cls:null,err:null};
 const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)==='5.3');
@@ -214,7 +217,7 @@ else{rep.cls=cls.name;
    s.g=s.g||{};const old=parseFloat(s.g[col.id]);
    if(!isNaN(old)&&old>=v){rep.kept.push([nm0,old]);return}
    s.g[col.id]=v;rep.applied.push([nm0,isNaN(old)?null:old,v])});
-  try{localStorage.setItem('rd-fix-2026-12-53','1')}catch(e){}
+  try{onceMark('rd-fix-2026-12-53')}catch(e){}
   try{save()}catch(e){}
   try{banner('✅ Reading (5.3): تم تحديث '+rep.applied.length+' درجة'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':'')+(rep.missing.length?' · '+rep.missing.length+' غير واضح/موجود':''),()=>{})}catch(e){}
  }}
@@ -223,7 +226,7 @@ try{localStorage.setItem('rd-fix-53-report',JSON.stringify(rep))}catch(e){}
 
 
 /* v36 one-time: paper-gradebook alignment (5.1 Interaction, 5.2 Presentation, 5.3 Grm/Voc). User instruction 2026-12-06. Higher marks are kept (retake rule); only the listed cells are touched. */
-try{if(!localStorage.getItem('paper-fix-2026-12-06')){
+try{if(!onceDone('paper-fix-2026-12-06')){
 const R=[['5.1',['إسماعيل ياسر المقرشي'],/inter/i,8],
 ['5.2',['المؤيد راشد الحاتمي'],/pres/i,4],
 ['5.3',['الحسن علي المقرشي'],/voc|gram/i,5],
@@ -242,14 +245,14 @@ R.forEach(r=>{
  s.g=s.g||{};const old=parseFloat(s.g[col.id]);
  if(!isNaN(old)&&old>=r[3]){rep.kept.push([r[1][0],old]);return}
  s.g[col.id]=r[3];rep.applied.push([r[1][0],isNaN(old)?null:old,r[3],String(col.name)])});
-try{localStorage.setItem('paper-fix-2026-12-06','1')}catch(e){}
+try{onceMark('paper-fix-2026-12-06')}catch(e){}
 try{save()}catch(e){}
 try{banner('✅ السجل الورقي: تم تحديث '+rep.applied.length+' درجات'+(rep.kept.length?' · '+rep.kept.length+' محفوظة أعلى':''),()=>{})}catch(e){}
 try{localStorage.setItem('paper-fix-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
 /* v37 one-time: paper-gradebook correction, 5.3 Reading for Al-Hasan (paper is the basis; this is a deliberate lowering 10->9). User instruction 2026-12-06. Only that cell is touched. */
-try{if(!localStorage.getItem('paper-fix2-2026-12-06')){
+try{if(!onceDone('paper-fix2-2026-12-06')){
 const R=[['5.3',['الحسن علي المقرشي'],/read/i,9]];
 const rep={t:Date.now(),applied:[],missing:[],err:null};
 R.forEach(r=>{
@@ -263,14 +266,14 @@ R.forEach(r=>{
  s.g=s.g||{};const old=parseFloat(s.g[col.id]);
  if(!isNaN(old)&&old===r[3]){rep.applied.push([r[1][0],old,r[3],String(col.name)]);return}
  s.g[col.id]=r[3];rep.applied.push([r[1][0],isNaN(old)?null:old,r[3],String(col.name)])});
-try{localStorage.setItem('paper-fix2-2026-12-06','1')}catch(e){}
+try{onceMark('paper-fix2-2026-12-06')}catch(e){}
 try{save()}catch(e){}
 try{banner('✅ السجل الورقي: تم تصحيح درجة Reading (خامس 3)',()=>{})}catch(e){}
 try{localStorage.setItem('paper-fix2-report',JSON.stringify(rep))}catch(e){}
 }}catch(e){}
 
 /* v38 one-time: add Al-Muntasir to class 5.3 at position 8 with his paper grades, and set the authoritative 5.3 roster order (28 students). User instruction 2026-12-06. */
-try{if(!localStorage.getItem('munt-add-2026-12-06')){
+try{if(!onceDone('munt-add-2026-12-06')){
 const ORDER=['إبراهيم راشد الناصري','أسامة أحمد الحاتمي','أمجد هلال الحاتمي','أواب خليفة الحاتمي','الحسن علي المقرشي','المأمون فهد المقرشي','المعتز حميد المقرشي','المنتصر خالد الحاتمي','المهند راشد الحاتمي','الوليد هلال الحاتمي','حسام سليم المقرشي','خالد الوليد المقرشي','ذياب عبد الله الحاتمي','راشد أمجد الحاتمي','راشد ناصر اليعربي','سعيد حميد المقرشي','سليمان سعيد المقرشي','عدنان محمد الحاتمي','علي محسن المعمري','عمر محمد السمري','فارس ناصر المعمري','فراس أحمد الحاتمي','ماجد يوسف الناصري','محمد أحمد المعمري','محمد سالم المعمري','محمد مشعل الحاتمي','همام سالم الحاتمي','وائل أيوب المعمري'];
 const rep={t:Date.now(),added:false,reordered:0,missed:[],grades:[],colSkip:[],err:null};
 const cls=(S.classes||[]).find(c=>!String(c.id).startsWith('noor-5-')&&secOf(c)==='5.3');
@@ -293,7 +296,7 @@ else{
    if(!isNaN(old)&&old===pr[1])return;
    m.g[col.id]=pr[1];rep.grades.push([String(col.name),isNaN(old)?null:old,pr[1]])});
  }
- try{localStorage.setItem('munt-add-2026-12-06','1')}catch(e){}
+ try{onceMark('munt-add-2026-12-06')}catch(e){}
  try{save()}catch(e){}
  try{banner('✅ خامس 3: أُضيف المنتصر (رقم 8) مع درجاته، ورُتّب الفصل حسب القائمة الرسمية',()=>{})}catch(e){}
 }
