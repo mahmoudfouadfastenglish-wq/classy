@@ -6,7 +6,7 @@
 (function(){
 try{
 if(typeof FBCFG==='undefined'||!FBCFG)return;
-var TEST=true;                 /* staging build writes to its own subcollection */
+var TEST=location.pathname.indexOf('/cloud/')===0;                 /* staging build writes to its own subcollection */
 var ROOT='classy', SUB=TEST?'t':'s';
 var cloudReady=false, cloudUnsub=null, cloudTimer=null, cloudLast={}, cloudStat='', cloudDocs=0;
 
