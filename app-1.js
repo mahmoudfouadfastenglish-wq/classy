@@ -230,7 +230,7 @@ function dlRep(){const a=document.createElement('a');a.href=$('#cv').toDataURL('
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function backup(){S.lastBackup=today();save();const o=Object.assign({},S,{classes:S.classes.filter(c=>!c.demo)});dl('classy-backup-'+(S.teacher||'').replace(/\s+/g,'-')+'-'+today()+'.json',JSON.stringify(o),'application/json');toast('تم حفظ النسخة. أرسلها لنفسك على واتساب أو احفظها في مكان آمن');render()}
 function backupDue(){const real=S.classes.some(c=>!c.demo&&c.students.length);if(!real)return false;if(!S.lastBackup)return true;return (Date.now()-new Date(S.lastBackup).getTime())/864e5>=7}
-function backupBanner(){return backupDue()?'<div class="card" style="background:#ffe9e9;border:2px solid #c0392b"><b>⚠ لم تحفظ نسخة احتياطية'+(S.lastBackup?' منذ أكثر من أسبوع (آخر نسخة '+S.lastBackup+')':' بعد')+'.</b> بياناتك على هذا الجهاز فقط، وإذا مُسح المتصفح أو ضاع الجوال تضيع البيانات. <button class="ok sm" onclick="backup()">⬇ احفظ نسخة الآن</button></div>':''}
+function backupBanner(){try{if(typeof syncOn==='function'&&syncOn()&&window.__cloud){var i=window.__cloud.info();if(i&&i.ready&&i.docs>0&&!/تعذر|خطأ|غير مسموح/.test(String(i.stat||'')))return ''}}catch(e){}return backupDue()?'<div class="card" style="background:#ffe9e9;border:2px solid #c0392b"><b>⚠ لم تحفظ نسخة احتياطية'+(S.lastBackup?' منذ أكثر من أسبوع (آخر نسخة '+S.lastBackup+')':' بعد')+'.</b> بياناتك على هذا الجهاز فقط، وإذا مُسح المتصفح أو ضاع الجوال تضيع البيانات. <button class="ok sm" onclick="backup()">⬇ احفظ نسخة الآن</button></div>':''}
 
 
 function ufuqConvert(d){
