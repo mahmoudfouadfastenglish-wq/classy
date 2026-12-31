@@ -38,3 +38,30 @@
     try { window.__cgcErr = String(e && e.message || e); } catch (x) {}
   }
 })();
+
+
+/* ---- تقرير ولي الأمر: الأعمدة الرسمية فقط (٣١/١٢) ---- */
+(function () {
+  if (window.__crc) return;
+  window.__crc = 1;
+  try {
+    if (typeof C !== 'function') return;
+    function isSp(k) { return !!(k && (k.sp === true || /^\s*Sp\s*\d+\s*$/i.test(String(k.name || '')))); }
+    function wrap(fn) {
+      if (typeof fn !== 'function') return fn;
+      return function () {
+        var c = null;
+        try { c = C(); } catch (e) {}
+        if (!c || !c.cols || !c.cols.length) return fn.apply(this, arguments);
+        var full = c.cols.slice();
+        var off = full.filter(function (k) { return !isSp(k); });
+        if (!off.length || off.length === full.length) return fn.apply(this, arguments);
+        c.cols = off;
+        try { return fn.apply(this, arguments); }
+        finally { c.cols = full; }
+      };
+    }
+    window.drawRep = wrap(window.drawRep);
+    window.repText = wrap(window.repText);
+  } catch (e) { try { window.__crcErr = String(e && e.message || e); } catch (x) {} }
+})();
